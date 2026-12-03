@@ -17,9 +17,15 @@ class LeadModel {
   final String? sourceDetail;
   final String? campaign;
   final String? capturedBy;
+  final String? capturedByUserId;
   final String? ownerId;
   final String? ownerName;
   final String? branchId;
+  final String? industryId;
+  final String? designation;
+  final String? contactName2;
+  final String? contactNumber2;
+  final String? designation2;
   final String branch;
   final num estimatedValue;
   final String? productInterest;
@@ -34,6 +40,8 @@ class LeadModel {
   final String? duplicateWarning;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  final DateTime? nextFollowUpAt;
+  final String? nextFollowUpType; // 'visit' | 'call'
 
   LeadModel({
     required this.id,
@@ -51,9 +59,15 @@ class LeadModel {
     this.sourceDetail,
     this.campaign,
     this.capturedBy,
+    this.capturedByUserId,
     this.ownerId,
     this.ownerName,
     this.branchId,
+    this.industryId,
+    this.designation,
+    this.contactName2,
+    this.contactNumber2,
+    this.designation2,
     required this.branch,
     this.estimatedValue = 0,
     this.productInterest,
@@ -68,6 +82,8 @@ class LeadModel {
     this.duplicateWarning,
     required this.createdAt,
     this.updatedAt,
+    this.nextFollowUpAt,
+    this.nextFollowUpType,
   });
 
   bool get hasLocation =>
@@ -96,7 +112,9 @@ class LeadModel {
     }
     if (location != null && location!.trim().isNotEmpty) {
       final loc = location!.trim();
-      final coordMatch = RegExp(r'(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)').firstMatch(loc);
+      final coordMatch = RegExp(
+        r'(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)',
+      ).firstMatch(loc);
       if (coordMatch != null) {
         return 'https://www.google.com/maps/search/?api=1&query=${coordMatch.group(1)},${coordMatch.group(2)}';
       }
@@ -111,15 +129,9 @@ class LeadModel {
       final uri = Uri.parse(url);
       try {
         if (kIsWeb) {
-          return await launchUrl(
-            uri,
-            webOnlyWindowName: '_blank',
-          );
+          return await launchUrl(uri, webOnlyWindowName: '_blank');
         } else {
-          return await launchUrl(
-            uri,
-            mode: LaunchMode.externalApplication,
-          );
+          return await launchUrl(uri, mode: LaunchMode.externalApplication);
         }
       } catch (_) {
         return await launchUrl(uri);
@@ -146,7 +158,8 @@ class LeadModel {
     return LeadModel(
       id: json['id']?.toString() ?? '',
       customerId: json['customer_id']?.toString(),
-      contactName: json['contact_name']?.toString() ?? json['name']?.toString() ?? '',
+      contactName:
+          json['contact_name']?.toString() ?? json['name']?.toString() ?? '',
       companyName: json['company_name']?.toString(),
       phone: json['phone']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
@@ -159,12 +172,23 @@ class LeadModel {
       sourceDetail: json['source_detail']?.toString(),
       campaign: json['campaign']?.toString(),
       capturedBy: json['captured_by']?.toString(),
+      capturedByUserId: (json['captured_by_user_id'] ?? json['created_by'])
+          ?.toString(),
       ownerId: json['owner_id']?.toString(),
       ownerName: json['owner_name']?.toString(),
       branchId: json['branch_id']?.toString(),
+      industryId: json['industry_id']?.toString(),
+      designation: json['designation']?.toString(),
+      contactName2: json['contact_name_2']?.toString(),
+      contactNumber2: json['contact_number_2']?.toString(),
+      designation2: json['designation_2']?.toString(),
       branch: json['branch']?.toString() ?? 'Dubai',
       estimatedValue: parseNum(json['estimated_value']),
-      productInterest: json['product_interest']?.toString(),
+      productInterest: json['product_interest'] is List
+          ? (json['product_interest'] as List)
+                .map((e) => e.toString())
+                .join(', ')
+          : json['product_interest']?.toString(),
       status: json['status']?.toString() ?? 'new',
       stage: json['stage']?.toString() ?? 'new',
       aiSummary: json['ai_summary']?.toString(),
@@ -172,12 +196,20 @@ class LeadModel {
       aiUrgency: json['ai_urgency']?.toString(),
       aiNextStep: json['ai_next_step']?.toString(),
       aiDraftReply: json['ai_draft_reply']?.toString(),
-      isDuplicate: json['is_duplicate'] == true || json['is_duplicate']?.toString().toLowerCase() == 'true',
+      isDuplicate:
+          json['is_duplicate'] == true ||
+          json['is_duplicate']?.toString().toLowerCase() == 'true',
       duplicateWarning: json['duplicate_warning']?.toString(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
           : DateTime.now(),
-      updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at'].toString()) : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'].toString())
+          : null,
+      nextFollowUpAt: json['next_follow_up_at'] != null
+          ? DateTime.tryParse(json['next_follow_up_at'].toString())?.toLocal()
+          : null,
+      nextFollowUpType: json['next_follow_up_type']?.toString(),
     );
   }
 
@@ -201,6 +233,11 @@ class LeadModel {
       'owner_id': ownerId,
       'owner_name': ownerName,
       'branch_id': branchId,
+      'industry_id': industryId,
+      'designation': designation,
+      'contact_name_2': contactName2,
+      'contact_number_2': contactNumber2,
+      'designation_2': designation2,
       'branch': branch,
       'estimated_value': estimatedValue,
       'product_interest': productInterest,
@@ -215,6 +252,8 @@ class LeadModel {
       'duplicate_warning': duplicateWarning,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
+      'next_follow_up_at': nextFollowUpAt?.toUtc().toIso8601String(),
+      'next_follow_up_type': nextFollowUpType,
     };
   }
 
@@ -233,9 +272,15 @@ class LeadModel {
     String? sourceDetail,
     String? campaign,
     String? capturedBy,
+    String? capturedByUserId,
     String? ownerId,
     String? ownerName,
     String? branchId,
+    String? industryId,
+    String? designation,
+    String? contactName2,
+    String? contactNumber2,
+    String? designation2,
     String? branch,
     num? estimatedValue,
     String? productInterest,
@@ -263,9 +308,15 @@ class LeadModel {
       sourceDetail: sourceDetail ?? this.sourceDetail,
       campaign: campaign ?? this.campaign,
       capturedBy: capturedBy ?? this.capturedBy,
+      capturedByUserId: capturedByUserId ?? this.capturedByUserId,
       ownerId: ownerId ?? this.ownerId,
       ownerName: ownerName ?? this.ownerName,
       branchId: branchId ?? this.branchId,
+      industryId: industryId ?? this.industryId,
+      designation: designation ?? this.designation,
+      contactName2: contactName2 ?? this.contactName2,
+      contactNumber2: contactNumber2 ?? this.contactNumber2,
+      designation2: designation2 ?? this.designation2,
       branch: branch ?? this.branch,
       estimatedValue: estimatedValue ?? this.estimatedValue,
       productInterest: productInterest ?? this.productInterest,
@@ -280,6 +331,8 @@ class LeadModel {
       duplicateWarning: duplicateWarning,
       createdAt: createdAt,
       updatedAt: DateTime.now(),
+      nextFollowUpAt: nextFollowUpAt,
+      nextFollowUpType: nextFollowUpType,
     );
   }
 }

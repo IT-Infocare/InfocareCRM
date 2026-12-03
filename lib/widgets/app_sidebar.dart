@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_logo.dart';
 import 'package:get/get.dart';
 import '../config/app_routes.dart';
 import '../config/app_theme.dart';
@@ -9,10 +10,7 @@ import '../utils/responsive_utils.dart';
 class AppSidebar extends StatelessWidget {
   final String currentRoute;
 
-  const AppSidebar({
-    super.key,
-    required this.currentRoute,
-  });
+  const AppSidebar({super.key, required this.currentRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +21,7 @@ class AppSidebar extends StatelessWidget {
 
     return Container(
       width: width,
-      decoration: const BoxDecoration(
-        color: AppTheme.sidebarBg,
-      ),
+      decoration: const BoxDecoration(color: AppTheme.sidebarBg),
       child: Column(
         children: [
           // Logo & Brand Header
@@ -35,26 +31,20 @@ class AppSidebar extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryTeal,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.bolt, color: Colors.white, size: 20),
-                ),
-                if (!isCompact) ...[
-                  const SizedBox(width: 12),
-                  const Text(
-                    'InfocareCRM',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
+                // Logo has a white background, so keep it on a white pill over the dark sidebar.
+                Flexible(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 4 : 8,
+                      vertical: 4,
                     ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const AppLogo(height: 28),
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -113,6 +103,13 @@ class AppSidebar extends StatelessWidget {
                   activeIcon: Icons.check_box,
                   label: 'Tasks',
                   route: AppRoutes.tasks,
+                  isCompact: isCompact,
+                ),
+                _buildNavItem(
+                  icon: Icons.calendar_month_outlined,
+                  activeIcon: Icons.calendar_month,
+                  label: 'Calendar',
+                  route: AppRoutes.calendar,
                   isCompact: isCompact,
                 ),
                 _buildNavItem(
@@ -194,11 +191,15 @@ class AppSidebar extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
-            mainAxisAlignment: isCompact ? MainAxisAlignment.center : MainAxisAlignment.start,
+            mainAxisAlignment: isCompact
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
             children: [
               Icon(
                 isSelected ? activeIcon : icon,
-                color: isSelected ? Colors.white : const TextStyle(color: AppTheme.textMuted).color,
+                color: isSelected
+                    ? Colors.white
+                    : const TextStyle(color: AppTheme.textMuted).color,
                 size: 20,
               ),
               if (!isCompact) ...[
@@ -208,7 +209,9 @@ class AppSidebar extends StatelessWidget {
                   style: TextStyle(
                     color: isSelected ? Colors.white : const Color(0xFF94A3B8),
                     fontSize: 14,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               ],

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../models/api_response.dart';
 import '../models/task_model.dart';
 import '../services/api_service.dart';
 import '../services/task_service.dart';
@@ -26,11 +27,26 @@ class TaskController extends GetxController {
       isLoading.value = true;
     }
     try {
-      final selectedBranch = Get.isRegistered<AuthController>() ? AuthController.to.selectedBranch.value : 'All';
-      final res = await _taskService.getTasks(
-        status: selectedStatusFilter.value != 'All' ? selectedStatusFilter.value : null,
-        branch: selectedBranch != 'All' ? selectedBranch : null,
-      );
+      final selectedBranch = Get.isRegistered<AuthController>()
+          ? AuthController.to.selectedBranch.value
+          : 'All';
+      final filter = Get.isRegistered<AuthController>()
+          ? AuthController.to.resolveBranchFilter(selectedBranch)
+          : null;
+      Future<ApiResponse<List<TaskModel>>> run(String? b) =>
+          _taskService.getTasks(
+            status: selectedStatusFilter.value != 'All'
+                ? selectedStatusFilter.value
+                : null,
+            branch: b,
+          );
+      final res = Get.isRegistered<AuthController>()
+          ? await AuthController.to.fetchMerged<TaskModel>(
+              filter,
+              run,
+              (t) => t.id,
+            )
+          : await run(filter);
       if (res.success && res.data != null) {
         tasks.assignAll(res.data!);
       }
@@ -58,6 +74,30 @@ class TaskController extends GetxController {
       Get.snackbar('Success', 'Task created');
       return true;
     }
+    Get.snackbar('Error', res.message ?? 'Failed to create task');
+    return false;
+  }
+
+  Future<bool> updateTask(String id, Map<String, dynamic> payload) async {
+    final res = await _taskService.updateTask(id, payload);
+    if (res.success && res.data != null) {
+      final index = tasks.indexWhere((t) => t.id == id);
+      if (index != -1) tasks[index] = res.data!;
+      Get.snackbar('Success', 'Task updated');
+      return true;
+    }
+    Get.snackbar('Error', res.message ?? 'Failed to update task');
+    return false;
+  }
+
+  Future<bool> deleteTask(String id) async {
+    final res = await _taskService.deleteTask(id);
+    if (res.success) {
+      tasks.removeWhere((t) => t.id == id);
+      Get.snackbar('Success', 'Task deleted');
+      return true;
+    }
+    Get.snackbar('Error', res.message ?? 'Failed to delete task');
     return false;
   }
 }

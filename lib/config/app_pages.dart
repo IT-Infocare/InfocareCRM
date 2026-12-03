@@ -12,16 +12,17 @@ import '../screens/quotes/quotation_detail_screen.dart';
 import '../screens/customers/customer_list_screen.dart';
 import '../screens/customers/customer_detail_screen.dart';
 import '../screens/tasks/task_list_screen.dart';
+import '../screens/calendar/calendar_screen.dart';
 import '../screens/campaigns/campaign_list_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/products/products_screen.dart';
 import '../screens/settings/settings_screen.dart';
-import '../screens/test/speed_test_screen.dart';
 
 class AuthMiddleware extends GetMiddleware {
   @override
   RouteSettings? redirect(String? route) {
-    if (AuthController.to.isLoggedIn.value == false && route != AppRoutes.login) {
+    if (AuthController.to.isLoggedIn.value == false &&
+        route != AppRoutes.login) {
       return const RouteSettings(name: AppRoutes.login);
     }
     return null;
@@ -32,10 +33,7 @@ class AppPages {
   static const initial = AppRoutes.login;
 
   static final routes = [
-    GetPage(
-      name: AppRoutes.login,
-      page: () => const LoginScreen(),
-    ),
+    GetPage(name: AppRoutes.login, page: () => const LoginScreen()),
     GetPage(
       name: AppRoutes.dashboard,
       page: () => const DashboardScreen(),
@@ -82,6 +80,11 @@ class AppPages {
       middlewares: [AuthMiddleware()],
     ),
     GetPage(
+      name: AppRoutes.calendar,
+      page: () => const CalendarScreen(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
       name: AppRoutes.campaigns,
       page: () => const CampaignListScreen(),
       middlewares: [AuthMiddleware()],
@@ -100,10 +103,6 @@ class AppPages {
       name: AppRoutes.settings,
       page: () => const SettingsScreen(),
       middlewares: [AuthMiddleware()],
-    ),
-    GetPage(
-      name: AppRoutes.speedTest,
-      page: () => const SpeedTestScreen(),
     ),
   ];
 }

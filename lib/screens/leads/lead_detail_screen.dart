@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
+import '../../controllers/auth_controller.dart';
 import '../../controllers/lead_controller.dart';
 import '../../models/lead_model.dart';
 import '../../utils/currency_utils.dart';
 import '../../utils/date_utils.dart';
+import '../../utils/permission_utils.dart';
 import '../../widgets/app_header.dart';
+import '../../services/attachment_service.dart';
 import '../../widgets/app_sidebar.dart';
+import '../../widgets/attachments_section.dart';
 import '../../widgets/loading_widget.dart';
 import 'forms/activity_form.dart';
 import 'forms/lead_form.dart';
@@ -23,6 +26,8 @@ class LeadDetailScreen extends StatefulWidget {
 class _LeadDetailScreenState extends State<LeadDetailScreen> {
   late final LeadController _controller;
   late final TextEditingController _aiDraftController;
+  final TextEditingController _toController = TextEditingController();
+  final TextEditingController _subjectController = TextEditingController();
 
   static const List<Map<String, String>> _pipelineStages = [
     {'key': 'new', 'label': 'New'},
@@ -47,6 +52,8 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
   @override
   void dispose() {
     _aiDraftController.dispose();
+    _toController.dispose();
+    _subjectController.dispose();
     super.dispose();
   }
 
@@ -71,6 +78,32 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
     }
   }
 
+  void _confirmDeleteLead(LeadModel lead) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Delete Lead'),
+        content: Text(
+          'Delete the lead "${lead.contactName}"? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Get.back();
+              final ok = await Get.find<LeadController>().deleteLead(lead.id);
+              if (ok) Get.offNamed(AppRoutes.leads);
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,15 +117,21 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                 const AppHeader(title: 'Lead Inbox'),
                 Expanded(
                   child: Obx(() {
-                    if (_controller.isLoading.value || _controller.selectedLead.value == null) {
-                      return const LoadingWidget(message: 'Loading lead details...');
+                    if (_controller.isLoading.value ||
+                        _controller.selectedLead.value == null) {
+                      return const LoadingWidget(
+                        message: 'Loading lead details...',
+                      );
                     }
 
                     final lead = _controller.selectedLead.value!;
                     final currentStageIndex = _getStageIndex(lead.stage);
 
                     return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 20,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -113,11 +152,17 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                               ),
                               const Text(
                                 ' / ',
-                                style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
+                                style: TextStyle(
+                                  color: AppTheme.textMuted,
+                                  fontSize: 13,
+                                ),
                               ),
                               Text(
                                 lead.companyName ?? lead.contactName,
-                                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                                style: const TextStyle(
+                                  color: AppTheme.textSecondary,
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
                           ),
@@ -143,13 +188,19 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                                       ),
                                     ),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFCCFBF1),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        lead.source.replaceAll('_', ' ').capitalizeFirst ?? lead.source,
+                                        lead.source
+                                                .replaceAll('_', ' ')
+                                                .capitalizeFirst ??
+                                            lead.source,
                                         style: const TextStyle(
                                           color: AppTheme.primaryTeal,
                                           fontSize: 12,
@@ -158,7 +209,10 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                                       ),
                                     ),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFE2E8F0),
                                         borderRadius: BorderRadius.circular(12),
@@ -181,36 +235,116 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                                   OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: AppTheme.textPrimary,
-                                      side: const BorderSide(color: AppTheme.border),
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                      side: const BorderSide(
+                                        color: AppTheme.border,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
                                     ),
-                                    icon: const Icon(Icons.edit_outlined, size: 16, color: AppTheme.primaryTeal),
-                                    label: const Text('Edit lead', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                                    onPressed: () => Get.dialog(LeadFormDialog(lead: lead)),
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 16,
+                                      color: AppTheme.primaryTeal,
+                                    ),
+                                    label: const Text(
+                                      'Edit lead',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    onPressed: () =>
+                                        Get.dialog(LeadFormDialog(lead: lead)),
                                   ),
+                                  if (PermissionUtils.canDeleteLead(
+                                    AuthController.to.currentUser.value,
+                                    lead,
+                                  )) ...[
+                                    const SizedBox(width: 10),
+                                    OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Colors.red,
+                                        side: const BorderSide(
+                                          color: Colors.red,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 18,
+                                          vertical: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        size: 16,
+                                      ),
+                                      label: const Text(
+                                        'Delete lead',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      onPressed: () => _confirmDeleteLead(lead),
+                                    ),
+                                  ],
                                   const SizedBox(width: 10),
                                   OutlinedButton(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: AppTheme.textPrimary,
-                                      side: const BorderSide(color: AppTheme.border),
-                                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                      side: const BorderSide(
+                                        color: AppTheme.border,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18,
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
                                     ),
-                                    onPressed: () => Get.dialog(ActivityFormDialog(leadId: lead.id)),
-                                    child: const Text('Log activity', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                    onPressed: () => Get.dialog(
+                                      ActivityFormDialog(leadId: lead.id),
+                                    ),
+                                    child: const Text(
+                                      'Log activity',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(width: 10),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppTheme.primaryTeal,
                                       foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                        vertical: 12,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
                                       elevation: 0,
                                     ),
-                                    onPressed: () => Get.toNamed(AppRoutes.quotes),
-                                    child: const Text('Open quotation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                    onPressed: () =>
+                                        Get.toNamed(AppRoutes.quotes),
+                                    child: const Text(
+                                      'Open quotation',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -219,7 +353,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                           const SizedBox(height: 20),
 
                           // Stage Progress Bar (Full Width Interactive Stepper)
-                          _buildStageStepper(lead, lead.stage, currentStageIndex),
+                          _buildStageStepper(
+                            lead,
+                            lead.stage,
+                            currentStageIndex,
+                          ),
                           const SizedBox(height: 24),
 
                           // 3-Column Layout Row
@@ -247,6 +385,12 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 20),
+                          AttachmentsSection(
+                            key: ValueKey('att-${lead.id}'),
+                            parent: AttachmentParent.lead,
+                            parentId: lead.id,
+                          ),
                         ],
                       ),
                     );
@@ -268,7 +412,9 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Select the outcome for "${lead.companyName ?? lead.contactName}":'),
+            Text(
+              'Select the outcome for "${lead.companyName ?? lead.contactName}":',
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -325,7 +471,8 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
             TextField(
               controller: reasonController,
               decoration: const InputDecoration(
-                hintText: 'e.g. Price higher than competitor, Project deferred...',
+                hintText:
+                    'e.g. Price higher than competitor, Project deferred...',
               ),
             ),
           ],
@@ -333,11 +480,17 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
             onPressed: () {
               final reason = reasonController.text.trim();
               Get.back();
-              _controller.updateLeadStage(lead.id, 'lost', lostReason: reason.isNotEmpty ? reason : 'Marked lost');
+              _controller.updateLeadStage(
+                lead.id,
+                'lost',
+                lostReason: reason.isNotEmpty ? reason : 'Marked lost',
+              );
             },
             child: const Text('Confirm Lost'),
           ),
@@ -346,7 +499,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
     );
   }
 
-  Widget _buildStageStepper(LeadModel lead, String currentStage, int currentIndex) {
+  Widget _buildStageStepper(
+    LeadModel lead,
+    String currentStage,
+    int currentIndex,
+  ) {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
@@ -374,7 +531,9 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
 
           return Expanded(
             child: Tooltip(
-              message: isCurrent ? 'Current stage' : 'Click to move to $stageLabel',
+              message: isCurrent
+                  ? 'Current stage'
+                  : 'Click to move to $stageLabel',
               child: InkWell(
                 onTap: () {
                   if (stageKey == currentStage) return;
@@ -387,7 +546,10 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
                   margin: const EdgeInsets.all(2),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: bgColor,
                     borderRadius: BorderRadius.circular(6),
@@ -396,7 +558,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (isCompleted) ...[
-                        const Icon(Icons.check, size: 14, color: AppTheme.primaryTeal),
+                        const Icon(
+                          Icons.check,
+                          size: 14,
+                          color: AppTheme.primaryTeal,
+                        ),
                         const SizedBox(width: 4),
                       ],
                       Flexible(
@@ -405,7 +571,9 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: isCurrent || isCompleted ? FontWeight.bold : FontWeight.w500,
+                            fontWeight: isCurrent || isCompleted
+                                ? FontWeight.bold
+                                : FontWeight.w500,
                             color: textColor,
                           ),
                         ),
@@ -442,12 +610,19 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                   children: [
                     Text(
                       lead.contactName,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Owner, ${lead.companyName ?? "Independent Client"}',
-                      style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -456,7 +631,10 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                 onTap: () => Get.dialog(LeadFormDialog(lead: lead)),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF1F5F9),
                     border: Border.all(color: AppTheme.border),
@@ -465,7 +643,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.edit_outlined, size: 13, color: AppTheme.primaryTeal),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: AppTheme.primaryTeal,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Edit',
@@ -485,10 +667,38 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
           _buildDetailRow('Phone', lead.phone),
           _buildDetailRow('Email', lead.email),
           _buildLocationDetail(lead),
-          _buildDetailRow('Source · campaign', '${lead.source.replaceAll("_", " ").capitalizeFirst} · ${lead.campaign ?? "Direct"}'),
-          _buildDetailRow('Captured by', '${lead.capturedBy ?? "System"}, ${AppDateUtils.formatDateTime(lead.createdAt, format: "dd MMM")}'),
-          _buildDetailRow('Estimated value', CurrencyUtils.format(lead.estimatedValue), isBoldValue: true),
-          _buildDetailRow('Products', lead.productInterest ?? 'IP CCTV, NVR, Mobile Viewing'),
+          _buildDetailRow(
+            'Source · campaign',
+            '${lead.source.replaceAll("_", " ").capitalizeFirst} · ${(lead.campaign ?? '').trim().isNotEmpty ? lead.campaign!.trim() : "Direct"}',
+          ),
+          _buildDetailRow(
+            'Captured by',
+            [
+              (lead.capturedBy ?? '').trim().isNotEmpty
+                  ? lead.capturedBy!.trim()
+                  : ((lead.ownerName ?? '').trim().isNotEmpty
+                        ? lead.ownerName!.trim()
+                        : 'System'),
+              AppDateUtils.formatDateTime(lead.createdAt, format: "dd MMM"),
+            ].join(', '),
+          ),
+          _buildDetailRow(
+            'Estimated value',
+            CurrencyUtils.format(lead.estimatedValue),
+            isBoldValue: true,
+          ),
+          _buildDetailRow(
+            'Next follow-up',
+            lead.nextFollowUpAt == null
+                ? '-'
+                : '${AppDateUtils.formatFollowUp(lead.nextFollowUpAt!)}${(lead.nextFollowUpType ?? '').isNotEmpty ? ' (${lead.nextFollowUpType!.capitalizeFirst})' : ''}',
+          ),
+          _buildDetailRow(
+            'Products',
+            (lead.productInterest ?? '').trim().isNotEmpty
+                ? lead.productInterest!.trim()
+                : '-',
+          ),
         ],
       ),
     );
@@ -506,13 +716,20 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
             children: [
               const Text(
                 'Location',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w400),
+                style: TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
               InkWell(
                 onTap: () => Get.dialog(LeadFormDialog(lead: lead)),
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
                   child: Text(
                     hasLoc ? 'Edit' : '(Set location)',
                     style: const TextStyle(
@@ -528,7 +745,8 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
           const SizedBox(height: 4),
           if (hasLoc)
             Tooltip(
-              message: 'Click to open in Google Maps (${lead.latitude != null ? "${lead.latitude}, ${lead.longitude}" : lead.location})',
+              message:
+                  'Click to open in Google Maps (${lead.latitude != null ? "${lead.latitude}, ${lead.longitude}" : lead.location})',
               child: InkWell(
                 onTap: () async {
                   final ok = await lead.openGoogleMaps();
@@ -543,10 +761,17 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                 borderRadius: BorderRadius.circular(6),
                 hoverColor: const Color(0xFFCCFBF1).withValues(alpha: 0.4),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 2,
+                    horizontal: 2,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on, size: 16, color: Color(0xFFEA4335)),
+                      const Icon(
+                        Icons.location_on,
+                        size: 16,
+                        color: Color(0xFFEA4335),
+                      ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
@@ -561,7 +786,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                         ),
                       ),
                       const SizedBox(width: 5),
-                      const Icon(Icons.open_in_new, size: 13, color: AppTheme.primaryTeal),
+                      const Icon(
+                        Icons.open_in_new,
+                        size: 13,
+                        color: AppTheme.primaryTeal,
+                      ),
                     ],
                   ),
                 ),
@@ -570,7 +799,11 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
           else
             const Row(
               children: [
-                Icon(Icons.location_off_outlined, size: 14, color: AppTheme.textSecondary),
+                Icon(
+                  Icons.location_off_outlined,
+                  size: 14,
+                  color: AppTheme.textSecondary,
+                ),
                 SizedBox(width: 5),
                 Text(
                   'Location not recorded',
@@ -587,18 +820,31 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
     );
   }
 
-  Widget _buildDetailRow(String label, String value, {bool isBoldValue = false}) {
+  Widget _buildDetailRow(
+    String label,
+    String value, {
+    bool isBoldValue = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w400)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppTheme.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              color: isBoldValue ? AppTheme.textPrimary : const Color(0xFF334155),
+              color: isBoldValue
+                  ? AppTheme.textPrimary
+                  : const Color(0xFF334155),
               fontSize: 13,
               fontWeight: isBoldValue ? FontWeight.w800 : FontWeight.w600,
             ),
@@ -622,11 +868,23 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Activity', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+              const Text(
+                'Activity',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
               IconButton(
-                icon: const Icon(Icons.add, size: 18, color: AppTheme.textSecondary),
+                icon: const Icon(
+                  Icons.add,
+                  size: 18,
+                  color: AppTheme.textSecondary,
+                ),
                 tooltip: 'Log new activity',
-                onPressed: () => Get.dialog(ActivityFormDialog(leadId: lead.id)),
+                onPressed: () =>
+                    Get.dialog(ActivityFormDialog(leadId: lead.id)),
               ),
             ],
           ),
@@ -635,7 +893,10 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
             if (_controller.leadActivities.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
-                child: Text('No activities logged yet.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                child: Text(
+                  'No activities logged yet.',
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                ),
               );
             }
 
@@ -647,7 +908,10 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
               itemBuilder: (context, index) {
                 final act = _controller.leadActivities[index];
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(8),
@@ -674,18 +938,29 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                               children: [
                                 Text(
                                   '${AppDateUtils.formatDateTime(act.createdAt, format: "dd MMM")} · ${act.createdBy}',
-                                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppTheme.textMuted,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFE2E8F0),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     act.type.replaceAll('_', ' ').toUpperCase(),
-                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF475569),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -693,7 +968,12 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                             const SizedBox(height: 4),
                             Text(
                               act.description,
-                              style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary, height: 1.35, fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.textPrimary,
+                                height: 1.35,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
                         ),
@@ -708,16 +988,34 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.primaryTeal,
-                                side: const BorderSide(color: Color(0xFF99F6E4)),
+                                side: const BorderSide(
+                                  color: Color(0xFF99F6E4),
+                                ),
                                 backgroundColor: const Color(0xFFF0FDFA),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 minimumSize: const Size(0, 28),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
                               ),
                               icon: const Icon(Icons.edit_outlined, size: 12),
-                              label: const Text('Edit', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                              onPressed: () => Get.dialog(ActivityFormDialog(leadId: lead.id, activity: act)),
+                              label: const Text(
+                                'Edit',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              onPressed: () => Get.dialog(
+                                ActivityFormDialog(
+                                  leadId: lead.id,
+                                  activity: act,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -726,20 +1024,37 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFFEF4444),
-                                side: const BorderSide(color: Color(0xFFFECACA)),
+                                side: const BorderSide(
+                                  color: Color(0xFFFECACA),
+                                ),
                                 backgroundColor: const Color(0xFFFEF2F2),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 minimumSize: const Size(0, 28),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
                               ),
                               icon: const Icon(Icons.delete_outline, size: 12),
-                              label: const Text('Delete', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                              label: const Text(
+                                'Delete',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                               onPressed: () {
                                 Get.defaultDialog(
                                   title: 'Delete Activity',
-                                  titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                  middleText: 'Are you sure you want to delete this activity log?',
+                                  titleStyle: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  middleText:
+                                      'Are you sure you want to delete this activity log?',
                                   textConfirm: 'Delete',
                                   textCancel: 'Cancel',
                                   confirmTextColor: Colors.white,
@@ -766,6 +1081,35 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
   }
 
   Widget _buildAiAssistantCard(LeadModel lead) {
+    if (_toController.text.isEmpty && lead.email.isNotEmpty) {
+      _toController.text = lead.email;
+    }
+    InputDecoration deco(String hint) => InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+      isDense: true,
+      filled: true,
+      fillColor: const Color(0xFFF8FAFC),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppTheme.primaryTeal, width: 1.5),
+      ),
+    );
+    const labelStyle = TextStyle(
+      fontSize: 12,
+      color: AppTheme.textSecondary,
+      fontWeight: FontWeight.bold,
+    );
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -776,289 +1120,133 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const Row(
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.auto_awesome, size: 18, color: AppTheme.primaryTeal),
-                  SizedBox(width: 8),
-                  Text('AI assistant', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
-                ],
+              Icon(
+                Icons.mail_outline_rounded,
+                size: 18,
+                color: AppTheme.primaryTeal,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0D9488).withValues(alpha: 0.25),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.bolt, size: 12, color: Colors.amberAccent),
-                    SizedBox(width: 3),
-                    Text(
-                      'Claude',
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+              SizedBox(width: 8),
+              Text(
+                'Send email',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
-          if (lead.aiNextStep != null && lead.aiNextStep!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: RichText(
-                text: TextSpan(
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textPrimary, height: 1.4),
-                  children: [
-                    const TextSpan(text: 'Next step: ', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal)),
-                    TextSpan(text: lead.aiNextStep!),
-                  ],
-                ),
-              ),
-            ),
-          ],
           const SizedBox(height: 14),
-
-          // Draft Email Header & Controls
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Draft email', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.bold)),
-              if (_aiDraftController.text.isNotEmpty)
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _aiDraftController.clear();
-                    });
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Text('Clear draft', style: TextStyle(fontSize: 11, color: Color(0xFFEF4444), fontWeight: FontWeight.w500)),
+          const Text('To', style: labelStyle),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _toController,
+            keyboardType: TextInputType.emailAddress,
+            style: const TextStyle(fontSize: 13),
+            decoration: deco('recipient@company.com'),
+          ),
+          const SizedBox(height: 10),
+          const Text('Subject', style: labelStyle),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _subjectController,
+            style: const TextStyle(fontSize: 13),
+            decoration: deco('Subject'),
+          ),
+          const SizedBox(height: 10),
+          const Text('Message', style: labelStyle),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _aiDraftController,
+            maxLines: 8,
+            minLines: 5,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppTheme.textPrimary,
+              height: 1.45,
+            ),
+            decoration: deco('Type your email here...'),
+          ),
+          const SizedBox(height: 14),
+          Obx(() {
+            final sending = _controller.isSendingEmail.value;
+            return SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryTeal,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 0,
+                ),
+                icon: sending
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded, size: 14),
+                label: Text(
+                  sending ? 'Sending...' : 'Approve & send',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 6),
-
-          // Tone selection chips
-          Obx(() {
-            final tones = ['Professional', 'Friendly', 'Concise', 'Follow-up'];
-            return Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: tones.map((tone) {
-                final isSelected = _controller.selectedTone.value == tone;
-                return InkWell(
-                  onTap: () => _controller.selectedTone.value = tone,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFCCFBF1) : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? AppTheme.primaryTeal : const Color(0xFFE2E8F0),
-                      ),
-                    ),
-                    child: Text(
-                      tone,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? AppTheme.primaryTeal : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                onPressed: sending
+                    ? null
+                    : () async {
+                        final to = _toController.text.trim();
+                        final emailText = _aiDraftController.text.trim();
+                        if (!RegExp(
+                          r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                        ).hasMatch(to)) {
+                          Get.snackbar(
+                            'Recipient Required',
+                            'Please enter a valid recipient email address.',
+                            backgroundColor: const Color(0xFFEF4444),
+                            colorText: Colors.white,
+                          );
+                          return;
+                        }
+                        if (emailText.isEmpty) {
+                          Get.snackbar(
+                            'Message Required',
+                            'Please type the email message before sending.',
+                            backgroundColor: const Color(0xFFEF4444),
+                            colorText: Colors.white,
+                          );
+                          return;
+                        }
+                        final subject =
+                            _subjectController.text.trim().isNotEmpty
+                            ? _subjectController.text.trim()
+                            : 'Follow-up from Infocare';
+                        final ok = await _controller.sendEmailToLead(
+                          lead,
+                          emailText,
+                          to: to,
+                          subject: subject,
+                        );
+                        if (ok && mounted) {
+                          setState(() => _aiDraftController.clear());
+                        }
+                      },
+              ),
             );
           }),
           const SizedBox(height: 8),
-
-          // Draft input area (can be ANY email, not restricted to quotation)
-          Builder(builder: (context) {
-            if (_aiDraftController.text.isEmpty && lead.aiDraftReply != null && lead.aiDraftReply!.isNotEmpty) {
-              _aiDraftController.text = lead.aiDraftReply!;
-            }
-            return TextFormField(
-              controller: _aiDraftController,
-              maxLines: 6,
-              minLines: 4,
-              style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary, height: 1.45, fontWeight: FontWeight.w400),
-              decoration: InputDecoration(
-                hintText: 'Type rough notes or draft any email here...\n\nExamples:\n• "Hi Mr. Rex, following up on our meeting..."\n• "Need to confirm delivery date for access control hardware..."\n\nClick "Rewrite" and Claude will polish it into a business email.',
-                hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8), height: 1.4),
-                filled: true,
-                fillColor: const Color(0xFFF8FAFC),
-                contentPadding: const EdgeInsets.all(12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppTheme.primaryTeal, width: 1.5),
-                ),
-              ),
-            );
-          }),
-          const SizedBox(height: 14),
-
-          // Action Buttons: Approve & send and Rewrite with Claude
-          Obx(() {
-            final isRewriting = _controller.isRewriting.value;
-            return Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryTeal,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      elevation: 0,
-                    ),
-                    icon: const Icon(Icons.send_rounded, size: 14),
-                    label: const Text('Approve & send', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    onPressed: isRewriting
-                        ? null
-                        : () {
-                            final emailText = _aiDraftController.text.trim();
-                            if (emailText.isEmpty) {
-                              Get.snackbar(
-                                'Draft Required',
-                                'Please enter some text or click Rewrite to generate an email before sending.',
-                                backgroundColor: const Color(0xFFEF4444),
-                                colorText: Colors.white,
-                              );
-                              return;
-                            }
-                            _controller.sendEmailToLead(lead, emailText);
-                          },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.primaryTeal,
-                      side: const BorderSide(color: AppTheme.primaryTeal, width: 1.2),
-                      backgroundColor: const Color(0xFFF0FDFA),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    ),
-                    onPressed: isRewriting
-                        ? null
-                        : () async {
-                            final currentText = _aiDraftController.text.trim();
-                            final promptDraft = currentText.isNotEmpty
-                                ? currentText
-                                : 'Draft an email to ${lead.contactName} regarding ${lead.requirement.isNotEmpty ? lead.requirement : "our upcoming steps"}.';
-
-                            final rewritten = await _controller.rewriteEmailWithClaude(
-                              promptDraft,
-                              tone: _controller.selectedTone.value,
-                            );
-                            if (rewritten != null && rewritten.isNotEmpty) {
-                              setState(() {
-                                _aiDraftController.text = rewritten;
-                              });
-                            }
-                          },
-                    child: isRewriting
-                        ? const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 13,
-                                height: 13,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryTeal),
-                              ),
-                              SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  'Rewriting...',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                                ),
-                              ),
-                            ],
-                          )
-                        : const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.auto_awesome, size: 14, color: AppTheme.primaryTeal),
-                              SizedBox(width: 4),
-                              Text('Rewrite', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                            ],
-                          ),
-                  ),
-                ),
-              ],
-            );
-          }),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Row(
-                children: [
-                  Icon(Icons.check_circle_outline, size: 13, color: AppTheme.textMuted),
-                  SizedBox(width: 4),
-                  Text(
-                    'Nothing is sent without your approval',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                  ),
-                ],
-              ),
-              Tooltip(
-                message: 'Copy draft to clipboard',
-                child: InkWell(
-                  onTap: () {
-                    final text = _aiDraftController.text.trim();
-                    if (text.isNotEmpty) {
-                      Clipboard.setData(ClipboardData(text: text));
-                      Get.snackbar('Copied', 'Email draft copied to clipboard', duration: const Duration(seconds: 2));
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(4),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Row(
-                      children: [
-                        Icon(Icons.copy_rounded, size: 12, color: AppTheme.textSecondary),
-                        SizedBox(width: 3),
-                        Text('Copy', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          const Text(
+            'Sent in your name. Replies go to your email address.',
+            style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
           ),
         ],
       ),

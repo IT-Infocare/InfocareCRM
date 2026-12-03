@@ -3,8 +3,11 @@ import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
 import '../../controllers/report_controller.dart';
+import '../../models/analytics_snapshot.dart';
+import '../../utils/currency_utils.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/app_sidebar.dart';
+import '../../widgets/charts.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/stat_card.dart';
 
@@ -26,128 +29,23 @@ class ReportsScreen extends StatelessWidget {
                 Expanded(
                   child: Obx(() {
                     if (controller.isLoading.value) {
-                      return const LoadingWidget(message: 'Generating analytical reports...');
+                      return const LoadingWidget(
+                        message: 'Generating analytical reports...',
+                      );
                     }
-
-                    final data = controller.reportData;
-
+                    final s = controller.snapshot.value;
+                    if (s == null)
+                      return const Center(
+                        child: Text('No report data available'),
+                      );
                     return SingleChildScrollView(
                       padding: const EdgeInsets.all(24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Performance Metrics Overview',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-                          ),
-                          const SizedBox(height: 16),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final isWide = constraints.maxWidth >= 768;
-                              final statCards = [
-                                StatCard(
-                                  title: 'Total Quotes Sent',
-                                  value: '${data['quotation_performance']?['total_quotes_sent'] ?? 45}',
-                                  icon: Icons.send_outlined,
-                                  accentColor: AppTheme.primaryTeal,
-                                ),
-                                StatCard(
-                                  title: 'Quotation Approval Rate',
-                                  value: '${data['quotation_performance']?['approval_rate'] ?? 62.2}%',
-                                  icon: Icons.check_circle_outline,
-                                  accentColor: AppTheme.success,
-                                ),
-                                StatCard(
-                                  title: 'Avg Response SLA',
-                                  value: '${data['quotation_performance']?['avg_response_days'] ?? 3.5} Days',
-                                  icon: Icons.timer_outlined,
-                                  accentColor: AppTheme.warning,
-                                ),
-                              ];
-
-                              final branchCard = Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.surface,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppTheme.border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Pipeline Value by Branch', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                                    const SizedBox(height: 16),
-                                    _buildReportItem('Dubai HQ', 'AED 485,000', 0.7, AppTheme.primaryTeal),
-                                    _buildReportItem('RAK Branch', 'AED 210,000', 0.4, AppTheme.info),
-                                    _buildReportItem('Sharjah', 'AED 95,000', 0.2, AppTheme.warning),
-                                  ],
-                                ),
-                              );
-
-                              final execCard = Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.surface,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppTheme.border),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Conversion Rate by Sales Executive', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                                    const SizedBox(height: 16),
-                                    _buildReportItem('Sarah Connor', '24.5% Won', 0.8, AppTheme.success),
-                                    _buildReportItem('Rahul Verma', '19.8% Won', 0.65, AppTheme.primaryTeal),
-                                    _buildReportItem('Amal Kumar', '16.2% Won', 0.5, AppTheme.info),
-                                  ],
-                                ),
-                              );
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (isWide)
-                                    Row(
-                                      children: [
-                                        Expanded(child: statCards[0]),
-                                        const SizedBox(width: 16),
-                                        Expanded(child: statCards[1]),
-                                        const SizedBox(width: 16),
-                                        Expanded(child: statCards[2]),
-                                      ],
-                                    )
-                                  else
-                                    Column(
-                                      children: [
-                                        statCards[0],
-                                        const SizedBox(height: 12),
-                                        statCards[1],
-                                        const SizedBox(height: 12),
-                                        statCards[2],
-                                      ],
-                                    ),
-                                  const SizedBox(height: 24),
-                                  if (isWide)
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(child: branchCard),
-                                        const SizedBox(width: 20),
-                                        Expanded(child: execCard),
-                                      ],
-                                    )
-                                  else
-                                    Column(
-                                      children: [
-                                        branchCard,
-                                        const SizedBox(height: 20),
-                                        execCard,
-                                      ],
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
+                          _ReportFilterBar(controller: controller),
+                          const SizedBox(height: 20),
+                          ReportsBody(snapshot: s),
                         ],
                       ),
                     );
@@ -160,29 +58,277 @@ class ReportsScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildReportItem(String label, String val, double progress, Color color) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-              Text(val, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            ],
+class ReportsBody extends StatelessWidget {
+  final AnalyticsSnapshot snapshot;
+  const ReportsBody({super.key, required this.snapshot});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = snapshot;
+    String money(num v) => CurrencyUtils.formatCompact(v);
+    final kpis = [
+      StatCard(
+        title: 'Open Pipeline Value',
+        value: money(s.openValue),
+        icon: Icons.trending_up,
+        accentColor: AppTheme.info,
+        subtitle: '${s.openDeals.length} open deals',
+      ),
+      StatCard(
+        title: 'Won Revenue',
+        value: money(s.wonValue),
+        icon: Icons.emoji_events_outlined,
+        accentColor: AppTheme.success,
+        subtitle: '${s.wonDeals.length} deals won',
+      ),
+      StatCard(
+        title: 'Win Rate',
+        value: '${s.winRate.toStringAsFixed(1)}%',
+        icon: Icons.percent,
+        accentColor: AppTheme.primaryTeal,
+        subtitle: '${s.wonDeals.length} won / ${s.lostCount} lost',
+      ),
+      StatCard(
+        title: 'Avg Deal Size',
+        value: money(s.avgDealSize),
+        icon: Icons.analytics_outlined,
+        accentColor: AppTheme.warning,
+        subtitle: 'Across ${s.deals.length} deals',
+      ),
+      StatCard(
+        title: 'Quotes Sent',
+        value: '${s.quotesSent}',
+        icon: Icons.send_outlined,
+        accentColor: AppTheme.primaryTeal,
+        subtitle: 'Total value ${money(s.quotesValue)}',
+      ),
+      StatCard(
+        title: 'Quote Approval Rate',
+        value: '${s.approvalRate.toStringAsFixed(1)}%',
+        icon: Icons.check_circle_outline,
+        accentColor: AppTheme.success,
+        subtitle: '${s.pendingApproval} pending approval',
+      ),
+      StatCard(
+        title: 'Stalled Deals',
+        value: '${s.stalledCount}',
+        icon: Icons.hourglass_bottom,
+        accentColor: s.stalledCount > 0 ? AppTheme.danger : AppTheme.success,
+        subtitle: 'Need attention',
+      ),
+      StatCard(
+        title: 'Quotes Expiring (7d)',
+        value: '${s.expiringSoon}',
+        icon: Icons.event_busy_outlined,
+        accentColor: s.expiringSoon > 0 ? AppTheme.warning : AppTheme.success,
+        subtitle: 'Follow up before expiry',
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Performance Overview',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textPrimary,
           ),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: AppTheme.background,
-            color: color,
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(4),
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, c) {
+            final cols = c.maxWidth >= 1100 ? 4 : (c.maxWidth >= 700 ? 2 : 1);
+            const gap = 16.0;
+            final w = (c.maxWidth - gap * (cols - 1)) / cols;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: kpis
+                  .map((k) => SizedBox(width: w, height: 96, child: k))
+                  .toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        ChartGrid(
+          children: [
+            ChartCard(
+              title: 'Sales Funnel',
+              subtitle: 'Deals by pipeline stage',
+              child: HBarChart(
+                data: s.dealsByStage,
+                format: (v) => '${v.toInt()}',
+              ),
+            ),
+            ChartCard(
+              title: 'Leads by Source',
+              subtitle: 'Where deals come from',
+              child: DonutChart(data: s.leadsBySource, centerLabel: 'deals'),
+            ),
+            ChartCard(
+              title: 'New Deals per Month',
+              subtitle: 'Last 6 months',
+              child: ColumnChart(
+                data: s.newDealsPerMonth,
+                format: (v) => v.toInt().toString(),
+              ),
+            ),
+            ChartCard(
+              title: 'Quotation Value per Month',
+              subtitle: 'Last 6 months (AED)',
+              child: ColumnChart(
+                data: s.quoteValuePerMonth,
+                format: compactNumber,
+                color: AppTheme.info,
+              ),
+            ),
+            ChartCard(
+              title: 'Quotation Status',
+              subtitle: 'All quotations',
+              child: DonutChart(data: s.quotesByStatus, centerLabel: 'quotes'),
+            ),
+            ChartCard(
+              title: 'Open Pipeline Value by Branch',
+              child: HBarChart(
+                data: s.openValueByBranch,
+                format: (v) => 'AED ${compactNumber(v)}',
+                prettify: false,
+              ),
+            ),
+            ChartCard(
+              title: 'Win Rate by Sales Executive',
+              child: HBarChart(
+                data: s.winRateByOwner,
+                format: (v) => '${v.toStringAsFixed(1)}%',
+                prettify: false,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportFilterBar extends StatelessWidget {
+  final ReportController controller;
+  const _ReportFilterBar({required this.controller});
+
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  String _fmt(DateTime? d) => d == null
+      ? 'Any'
+      : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> _pick(BuildContext context, bool isFrom) async {
+    final now = DateTime.now();
+    final current = isFrom
+        ? controller.dateFrom.value
+        : controller.dateTo.value;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? now,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, 12, 31),
+    );
+    if (picked == null) return;
+    if (isFrom) {
+      controller.setDateRange(picked, controller.dateTo.value);
+    } else {
+      controller.setDateRange(controller.dateFrom.value, picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final months = List.generate(
+      12,
+      (i) => DateTime(now.year, now.month - i, 1),
+    );
+    return Obx(() {
+      final from = controller.dateFrom.value;
+      final to = controller.dateTo.value;
+      final month = controller.selectedMonth.value;
+      return Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(
+            width: 180,
+            child: DropdownButtonFormField<DateTime?>(
+              value: month == null
+                  ? null
+                  : months.cast<DateTime?>().firstWhere(
+                      (m) => m == month,
+                      orElse: () => null,
+                    ),
+              decoration: const InputDecoration(
+                labelText: 'Month',
+                isDense: true,
+              ),
+              items: [
+                const DropdownMenuItem<DateTime?>(
+                  value: null,
+                  child: Text('All time'),
+                ),
+                ...months.map(
+                  (m) => DropdownMenuItem<DateTime?>(
+                    value: m,
+                    child: Text('${_months[m.month - 1]} ${m.year}'),
+                  ),
+                ),
+              ],
+              onChanged: controller.setMonth,
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _pick(context, true),
+            icon: const Icon(Icons.calendar_today_outlined, size: 16),
+            label: Text('From: ${_fmt(from)}'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _pick(context, false),
+            icon: const Icon(Icons.calendar_today_outlined, size: 16),
+            label: Text('To: ${_fmt(to)}'),
+          ),
+          if (from != null || to != null)
+            TextButton(
+              onPressed: controller.clearFilters,
+              child: const Text('Clear'),
+            ),
+          ElevatedButton.icon(
+            onPressed: () {
+              if (!controller.downloadCsv()) {
+                Get.snackbar(
+                  'Download unavailable',
+                  'CSV download is only supported in the web app.',
+                );
+              }
+            },
+            icon: const Icon(Icons.download, size: 16),
+            label: const Text('Download CSV'),
           ),
         ],
-      ),
-    );
+      );
+    });
   }
 }

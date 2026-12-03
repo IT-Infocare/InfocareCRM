@@ -6,10 +6,16 @@ class AppDateUtils {
     return DateFormat(format).format(date);
   }
 
-  static String formatDateTime(DateTime? date, {String format = 'MMM dd, yyyy hh:mm a'}) {
+  static String formatDateTime(
+    DateTime? date, {
+    String format = 'MMM dd, yyyy hh:mm a',
+  }) {
     if (date == null) return '-';
     return DateFormat(format).format(date);
   }
+
+  static String formatFollowUp(DateTime date) =>
+      DateFormat('EEE, MMM dd, yyyy hh:mm a').format(date.toLocal());
 
   static String calculateAge(DateTime? createdAt) {
     if (createdAt == null) return '0d';

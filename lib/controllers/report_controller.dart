@@ -1,15 +1,58 @@
 import 'package:get/get.dart';
-import '../services/api_service.dart';
-import '../services/report_service.dart';
-
+import '../models/analytics_snapshot.dart';
+import '../utils/file_download.dart';
 import 'auth_controller.dart';
 
+/// Loads report figures for the selected branch (or all assigned branches).
 class ReportController extends GetxController {
-  final ReportService _reportService = ReportService(Get.find<ApiService>());
-
   final RxBool isLoading = true.obs;
-  final RxMap<String, dynamic> reportData = <String, dynamic>{}.obs;
-  final RxString selectedReportType = 'leads_by_source'.obs;
+  final Rxn<AnalyticsSnapshot> snapshot = Rxn<AnalyticsSnapshot>();
+
+  AnalyticsSnapshot? _raw;
+  final Rxn<DateTime> dateFrom = Rxn<DateTime>();
+  final Rxn<DateTime> dateTo = Rxn<DateTime>();
+
+  /// First day of the selected month, or null when a custom/no range is used.
+  final Rxn<DateTime> selectedMonth = Rxn<DateTime>();
+
+  void _applyFilter() {
+    snapshot.value = _raw?.filtered(from: dateFrom.value, to: dateTo.value);
+  }
+
+  void setDateRange(DateTime? from, DateTime? to) {
+    if (from != null && to != null && to.isBefore(from)) {
+      final t = from;
+      from = to;
+      to = t;
+    }
+    selectedMonth.value = null;
+    dateFrom.value = from;
+    dateTo.value = to;
+    _applyFilter();
+  }
+
+  void setMonth(DateTime? month) {
+    selectedMonth.value = month == null
+        ? null
+        : DateTime(month.year, month.month, 1);
+    dateFrom.value = selectedMonth.value;
+    dateTo.value = month == null
+        ? null
+        : DateTime(month.year, month.month + 1, 0);
+    _applyFilter();
+  }
+
+  void clearFilters() => setMonth(null);
+
+  bool get hasDateFilter => dateFrom.value != null || dateTo.value != null;
+
+  /// Returns false when the platform cannot download or there is no data.
+  bool downloadCsv() {
+    final s = snapshot.value;
+    if (s == null) return false;
+    final stamp = DateTime.now().toIso8601String().substring(0, 10);
+    return downloadTextFile('crm_report_$stamp.csv', s.toCsv());
+  }
 
   @override
   void onInit() {
@@ -17,22 +60,15 @@ class ReportController extends GetxController {
     fetchReports();
     if (Get.isRegistered<AuthController>()) {
       ever(AuthController.to.selectedBranch, (_) => fetchReports());
+      ever(AuthController.to.branches, (_) => fetchReports());
     }
   }
 
   Future<void> fetchReports({String? branch}) async {
-    final activeBranch = branch ?? (Get.isRegistered<AuthController>() ? AuthController.to.selectedBranch.value : null);
-    final effectiveBranch = activeBranch != 'All' ? activeBranch : null;
-
     isLoading.value = true;
     try {
-      final res = await _reportService.getReportData(
-        reportType: selectedReportType.value,
-        branch: effectiveBranch,
-      );
-      if (res.success && res.data != null) {
-        reportData.assignAll(res.data!);
-      }
+      _raw = await AnalyticsSnapshot.load(branch: branch);
+      _applyFilter();
     } finally {
       isLoading.value = false;
     }

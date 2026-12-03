@@ -8,7 +8,9 @@ import '../../utils/currency_utils.dart';
 import '../../utils/date_utils.dart';
 import '../../utils/permission_utils.dart';
 import '../../widgets/app_header.dart';
+import '../../services/attachment_service.dart';
 import '../../widgets/app_sidebar.dart';
+import '../../widgets/attachments_section.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/status_badge.dart';
 import 'forms/quotation_line_form.dart';
@@ -59,8 +61,11 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                 ),
                 Expanded(
                   child: Obx(() {
-                    if (_controller.isLoading.value || _controller.selectedQuotation.value == null) {
-                      return const LoadingWidget(message: 'Loading quotation details...');
+                    if (_controller.isLoading.value ||
+                        _controller.selectedQuotation.value == null) {
+                      return const LoadingWidget(
+                        message: 'Loading quotation details...',
+                      );
                     }
 
                     final quote = _controller.selectedQuotation.value!;
@@ -91,23 +96,43 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                       children: [
                                         Text(
                                           '${quote.quotationNumber} (v${quote.version})',
-                                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                                          style: const TextStyle(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.textPrimary,
+                                          ),
                                         ),
                                         const SizedBox(width: 12),
                                         StatusBadge(status: quote.status),
                                         if (quote.isAiDraft) ...[
                                           const SizedBox(width: 8),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
                                             decoration: BoxDecoration(
-                                              color: AppTheme.primaryTeal.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(12),
+                                              color: AppTheme.primaryTeal
+                                                  .withValues(alpha: 0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                             ),
                                             child: const Row(
                                               children: [
-                                                Icon(Icons.auto_awesome, size: 12, color: AppTheme.primaryTeal),
+                                                Icon(
+                                                  Icons.auto_awesome,
+                                                  size: 12,
+                                                  color: AppTheme.primaryTeal,
+                                                ),
                                                 SizedBox(width: 4),
-                                                Text('AI Drafted Lines', style: TextStyle(color: AppTheme.primaryTeal, fontSize: 11, fontWeight: FontWeight.bold)),
+                                                Text(
+                                                  'AI Drafted Lines',
+                                                  style: TextStyle(
+                                                    color: AppTheme.primaryTeal,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -120,30 +145,59 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                       children: [
                                         OutlinedButton.icon(
                                           onPressed: () {
-                                            Get.dialog(QuotationPdfPreviewDialog(quote: quote));
+                                            Get.dialog(
+                                              QuotationPdfPreviewDialog(
+                                                quote: quote,
+                                              ),
+                                            );
                                           },
-                                          icon: const Icon(Icons.picture_as_pdf, size: 16),
+                                          icon: const Icon(
+                                            Icons.picture_as_pdf,
+                                            size: 16,
+                                          ),
                                           label: const Text('Preview PDF'),
                                         ),
                                         const SizedBox(width: 8),
                                         OutlinedButton.icon(
-                                          onPressed: () => _controller.regenerateAiDraft(quote.id),
-                                          icon: const Icon(Icons.auto_awesome, size: 16),
-                                          label: const Text('Regenerate AI Draft'),
+                                          onPressed: () => _controller
+                                              .regenerateAiDraft(quote.id),
+                                          icon: const Icon(
+                                            Icons.auto_awesome,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Regenerate AI Draft',
+                                          ),
                                         ),
                                         const SizedBox(width: 8),
                                         if (quote.status == 'draft')
                                           ElevatedButton.icon(
-                                            onPressed: () => controller.submitApproval(quote.id),
-                                            icon: const Icon(Icons.send, size: 16),
-                                            label: const Text('Submit for Approval'),
+                                            onPressed: () => controller
+                                                .submitApproval(quote.id),
+                                            icon: const Icon(
+                                              Icons.send,
+                                              size: 16,
+                                            ),
+                                            label: const Text(
+                                              'Submit for Approval',
+                                            ),
                                           ),
-                                        if (quote.status == 'pending_approval' && canApprove) ...[
+                                        if (quote.status ==
+                                                'pending_approval' &&
+                                            canApprove) ...[
                                           ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.success),
-                                            onPressed: () => controller.approveQuotation(quote.id),
-                                            icon: const Icon(Icons.check_circle, size: 16),
-                                            label: const Text('Approve Quotation'),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: AppTheme.success,
+                                            ),
+                                            onPressed: () => controller
+                                                .approveQuotation(quote.id),
+                                            icon: const Icon(
+                                              Icons.check_circle,
+                                              size: 16,
+                                            ),
+                                            label: const Text(
+                                              'Approve Quotation',
+                                            ),
                                           ),
                                         ],
                                       ],
@@ -153,11 +207,26 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                 const SizedBox(height: 16),
                                 Row(
                                   children: [
-                                    _buildInfoTile('Customer', quote.customerName),
-                                    _buildInfoTile('Created Date', AppDateUtils.formatDate(quote.createdAt)),
-                                    _buildInfoTile('Prepared By', quote.preparedBy),
-                                    _buildInfoTile('Valid Until', AppDateUtils.formatDate(quote.validUntil)),
-                                    _buildInfoTile('Payment Terms', quote.terms ?? 'Standard 50/50'),
+                                    _buildInfoTile(
+                                      'Customer',
+                                      quote.customerName,
+                                    ),
+                                    _buildInfoTile(
+                                      'Created Date',
+                                      AppDateUtils.formatDate(quote.createdAt),
+                                    ),
+                                    _buildInfoTile(
+                                      'Prepared By',
+                                      quote.preparedBy,
+                                    ),
+                                    _buildInfoTile(
+                                      'Valid Until',
+                                      AppDateUtils.formatDate(quote.validUntil),
+                                    ),
+                                    _buildInfoTile(
+                                      'Payment Terms',
+                                      quote.terms ?? 'Standard 50/50',
+                                    ),
                                   ],
                                 ),
                               ],
@@ -177,16 +246,28 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('Bill of Quantities (BOQ) Items', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                    const Text(
+                                      'Bill of Quantities (BOQ) Items',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                     ElevatedButton.icon(
                                       onPressed: () {
-                                        Get.dialog(QuotationLineFormDialog(
-                                          onAddLine: (newItem) {
-                                            controller.addLineItem(quote.id, newItem);
-                                          },
-                                        ));
+                                        Get.dialog(
+                                          QuotationLineFormDialog(
+                                            onAddLine: (newItem) {
+                                              controller.addLineItem(
+                                                quote.id,
+                                                newItem,
+                                              );
+                                            },
+                                          ),
+                                        );
                                       },
                                       icon: const Icon(Icons.add, size: 16),
                                       label: const Text('Add Line Item'),
@@ -197,36 +278,59 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                 if (quote.items.isEmpty)
                                   Container(
                                     width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 40),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 40,
+                                    ),
                                     decoration: BoxDecoration(
-                                      border: Border.all(color: AppTheme.border),
+                                      border: Border.all(
+                                        color: AppTheme.border,
+                                      ),
                                       borderRadius: BorderRadius.circular(8),
                                       color: AppTheme.background,
                                     ),
                                     child: Column(
                                       children: [
-                                        Icon(Icons.inventory_2_outlined, size: 40, color: AppTheme.textSecondary.withValues(alpha: 0.6)),
+                                        Icon(
+                                          Icons.inventory_2_outlined,
+                                          size: 40,
+                                          color: AppTheme.textSecondary
+                                              .withValues(alpha: 0.6),
+                                        ),
                                         const SizedBox(height: 10),
                                         const Text(
                                           'No line items in this BOQ yet',
-                                          style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary, fontSize: 14),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppTheme.textPrimary,
+                                            fontSize: 14,
+                                          ),
                                         ),
                                         const SizedBox(height: 4),
                                         const Text(
                                           'Click "+ Add Line Item" to add products from catalogue or custom items',
-                                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                                          style: TextStyle(
+                                            color: AppTheme.textSecondary,
+                                            fontSize: 12,
+                                          ),
                                         ),
                                         const SizedBox(height: 14),
                                         OutlinedButton.icon(
                                           onPressed: () {
-                                            Get.dialog(QuotationLineFormDialog(
-                                              onAddLine: (newItem) {
-                                                controller.addLineItem(quote.id, newItem);
-                                              },
-                                            ));
+                                            Get.dialog(
+                                              QuotationLineFormDialog(
+                                                onAddLine: (newItem) {
+                                                  controller.addLineItem(
+                                                    quote.id,
+                                                    newItem,
+                                                  );
+                                                },
+                                              ),
+                                            );
                                           },
                                           icon: const Icon(Icons.add, size: 16),
-                                          label: const Text('Add First Line Item'),
+                                          label: const Text(
+                                            'Add First Line Item',
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -243,82 +347,180 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                       6: FixedColumnWidth(115),
                                       7: FixedColumnWidth(110),
                                     },
-                                    border: TableBorder.all(color: AppTheme.border, width: 1),
+                                    border: TableBorder.all(
+                                      color: AppTheme.border,
+                                      width: 1,
+                                    ),
                                     children: [
                                       TableRow(
-                                        decoration: const BoxDecoration(color: AppTheme.background),
+                                        decoration: const BoxDecoration(
+                                          color: AppTheme.background,
+                                        ),
                                         children: [
                                           _buildCell('#', isHeader: true),
-                                          _buildCell('ITEM / PRODUCT', isHeader: true),
-                                          _buildCell('DESCRIPTION', isHeader: true),
+                                          _buildCell(
+                                            'ITEM / PRODUCT',
+                                            isHeader: true,
+                                          ),
+                                          _buildCell(
+                                            'DESCRIPTION',
+                                            isHeader: true,
+                                          ),
                                           _buildCell('QTY', isHeader: true),
-                                          _buildCell('UNIT PRICE', isHeader: true),
+                                          _buildCell(
+                                            'UNIT PRICE',
+                                            isHeader: true,
+                                          ),
                                           _buildCell('DISC %', isHeader: true),
-                                          _buildCell('LINE TOTAL', isHeader: true),
+                                          _buildCell(
+                                            'LINE TOTAL',
+                                            isHeader: true,
+                                          ),
                                           _buildCell('ACTIONS', isHeader: true),
                                         ],
                                       ),
-                                      ...quote.items.asMap().entries.map((entry) {
+                                      ...quote.items.asMap().entries.map((
+                                        entry,
+                                      ) {
                                         final idx = entry.key + 1;
                                         final item = entry.value;
                                         return TableRow(
                                           children: [
                                             _buildCell('$idx'),
-                                            _buildCell(item.productName, isBold: true),
+                                            _buildCell(
+                                              item.productName,
+                                              isBold: true,
+                                            ),
                                             _buildCell(item.description ?? '-'),
                                             _buildCell('${item.quantity}'),
-                                            _buildCell(CurrencyUtils.format(item.unitPrice)),
+                                            _buildCell(
+                                              CurrencyUtils.format(
+                                                item.unitPrice,
+                                              ),
+                                            ),
                                             _buildCell('${item.discount}%'),
-                                            _buildCell(CurrencyUtils.format(item.lineTotal), isBold: true, color: AppTheme.primaryTeal),
+                                            _buildCell(
+                                              CurrencyUtils.format(
+                                                item.lineTotal,
+                                              ),
+                                              isBold: true,
+                                              color: AppTheme.primaryTeal,
+                                            ),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 4,
+                                                    vertical: 4,
+                                                  ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   IconButton(
-                                                    icon: const Icon(Icons.edit_outlined, size: 16, color: AppTheme.primaryTeal),
+                                                    icon: const Icon(
+                                                      Icons.edit_outlined,
+                                                      size: 16,
+                                                      color:
+                                                          AppTheme.primaryTeal,
+                                                    ),
                                                     tooltip: 'Edit item',
                                                     padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                          minWidth: 28,
+                                                          minHeight: 28,
+                                                        ),
                                                     onPressed: () {
-                                                      Get.dialog(QuotationLineFormDialog(
-                                                        initialItem: item,
-                                                        onAddLine: (updatedItem) {
-                                                          controller.updateLineItem(quote.id, updatedItem);
-                                                        },
-                                                      ));
+                                                      Get.dialog(
+                                                        QuotationLineFormDialog(
+                                                          initialItem: item,
+                                                          onAddLine: (updatedItem) {
+                                                            controller
+                                                                .updateLineItem(
+                                                                  quote.id,
+                                                                  updatedItem,
+                                                                );
+                                                          },
+                                                        ),
+                                                      );
                                                     },
                                                   ),
                                                   const SizedBox(width: 4),
                                                   IconButton(
-                                                    icon: const Icon(Icons.delete_outline, size: 16, color: Colors.redAccent),
+                                                    icon: const Icon(
+                                                      Icons.delete_outline,
+                                                      size: 16,
+                                                      color: Colors.redAccent,
+                                                    ),
                                                     tooltip: 'Delete item',
                                                     padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                          minWidth: 28,
+                                                          minHeight: 28,
+                                                        ),
                                                     onPressed: () {
                                                       Get.dialog(
                                                         AlertDialog(
-                                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
                                                           title: const Row(
                                                             children: [
-                                                              Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 22),
-                                                              SizedBox(width: 8),
-                                                              Text('Delete Line Item', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                                              Icon(
+                                                                Icons
+                                                                    .warning_amber_rounded,
+                                                                color: Colors
+                                                                    .redAccent,
+                                                                size: 22,
+                                                              ),
+                                                              SizedBox(
+                                                                width: 8,
+                                                              ),
+                                                              Text(
+                                                                'Delete Line Item',
+                                                                style: TextStyle(
+                                                                  fontSize: 16,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                ),
+                                                              ),
                                                             ],
                                                           ),
-                                                          content: Text('Are you sure you want to remove "${item.productName}" from this BOQ?'),
+                                                          content: Text(
+                                                            'Are you sure you want to remove "${item.productName}" from this BOQ?',
+                                                          ),
                                                           actions: [
                                                             OutlinedButton(
-                                                              onPressed: () => Get.back(),
-                                                              child: const Text('Cancel'),
+                                                              onPressed: () =>
+                                                                  Get.back(),
+                                                              child: const Text(
+                                                                'Cancel',
+                                                              ),
                                                             ),
                                                             ElevatedButton(
-                                                              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+                                                              style: ElevatedButton.styleFrom(
+                                                                backgroundColor:
+                                                                    Colors
+                                                                        .redAccent,
+                                                                foregroundColor:
+                                                                    Colors
+                                                                        .white,
+                                                              ),
                                                               onPressed: () {
                                                                 Get.back();
-                                                                controller.deleteLineItem(quote.id, item.id);
+                                                                controller
+                                                                    .deleteLineItem(
+                                                                      quote.id,
+                                                                      item.id,
+                                                                    );
                                                               },
-                                                              child: const Text('Delete'),
+                                                              child: const Text(
+                                                                'Delete',
+                                                              ),
                                                             ),
                                                           ],
                                                         ),
@@ -344,17 +546,27 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: AppTheme.background,
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppTheme.border),
+                                      border: Border.all(
+                                        color: AppTheme.border,
+                                      ),
                                     ),
                                     child: Column(
                                       children: [
-                                        _buildSummaryRow('Subtotal', CurrencyUtils.format(quote.subtotal)),
+                                        _buildSummaryRow(
+                                          'Subtotal',
+                                          CurrencyUtils.format(quote.subtotal),
+                                        ),
                                         const SizedBox(height: 8),
-                                        _buildSummaryRow('VAT (5%)', CurrencyUtils.format(quote.vatAmount)),
+                                        _buildSummaryRow(
+                                          'VAT (5%)',
+                                          CurrencyUtils.format(quote.vatAmount),
+                                        ),
                                         const Divider(height: 16),
                                         _buildSummaryRow(
                                           'Grand Total (AED)',
-                                          CurrencyUtils.format(quote.totalAmount),
+                                          CurrencyUtils.format(
+                                            quote.totalAmount,
+                                          ),
                                           isBold: true,
                                           fontSize: 16,
                                           color: AppTheme.primaryTeal,
@@ -365,6 +577,12 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                                 ),
                               ],
                             ),
+                          ),
+                          const SizedBox(height: 24),
+                          AttachmentsSection(
+                            key: ValueKey('att-${quote.id}'),
+                            parent: AttachmentParent.quotation,
+                            parentId: quote.id,
                           ),
                         ],
                       ),
@@ -384,15 +602,30 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textPrimary,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildCell(String text, {bool isHeader = false, bool isBold = false, Color? color}) {
+  Widget _buildCell(
+    String text, {
+    bool isHeader = false,
+    bool isBold = false,
+    Color? color,
+  }) {
     return Padding(
       padding: const EdgeInsets.all(10),
       child: Text(
@@ -400,23 +633,41 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         style: TextStyle(
           fontSize: 12,
           fontWeight: isHeader || isBold ? FontWeight.bold : FontWeight.normal,
-          color: isHeader ? AppTheme.textSecondary : (color ?? AppTheme.textPrimary),
+          color: isHeader
+              ? AppTheme.textSecondary
+              : (color ?? AppTheme.textPrimary),
         ),
       ),
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, {bool isBold = false, double fontSize = 13, Color? color}) {
+  Widget _buildSummaryRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    double fontSize = 13,
+    Color? color,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(
-          child: Text(label, style: TextStyle(fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
         ),
         const SizedBox(width: 8),
         Text(
           value,
-          style: TextStyle(fontSize: fontSize, fontWeight: isBold ? FontWeight.bold : FontWeight.normal, color: color),
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color: color,
+          ),
         ),
       ],
     );

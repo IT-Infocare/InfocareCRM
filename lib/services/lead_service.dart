@@ -20,7 +20,8 @@ class LeadService {
       email: 'ahmed@almaya.ae',
       whatsappNumber: '+971 50 111 2222',
       location: 'Dubai',
-      requirement: 'Full CCTV and Access Control system for 3-floor office building with 40 cameras.',
+      requirement:
+          'Full CCTV and Access Control system for 3-floor office building with 40 cameras.',
       source: 'whatsapp',
       sourceDetail: 'Inbound message from campaign banner',
       campaign: 'Q3 Security Solutions',
@@ -32,11 +33,13 @@ class LeadService {
       productInterest: 'Hikvision IP CCTV, ZK Access',
       status: 'contacted',
       stage: 'site_survey',
-      aiSummary: 'High intent lead requesting 40 camera IP CCTV installation and bio-access doors.',
+      aiSummary:
+          'High intent lead requesting 40 camera IP CCTV installation and bio-access doors.',
       aiCategory: 'CCTV & Security',
       aiUrgency: 'High',
       aiNextStep: 'Schedule site survey visit within 24 hours.',
-      aiDraftReply: 'Hello Ahmed, thank you for reaching out to Infocare. We can definitely assist with your 40-camera IP CCTV requirement for your 3-floor office. Our senior engineer can visit your Dubai site tomorrow at 10:00 AM for a complimentary survey. Please confirm if this time works for you.',
+      aiDraftReply:
+          'Hello Ahmed, thank you for reaching out to Infocare. We can definitely assist with your 40-camera IP CCTV requirement for your 3-floor office. Our senior engineer can visit your Dubai site tomorrow at 10:00 AM for a complimentary survey. Please confirm if this time works for you.',
       isDuplicate: false,
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
     ),
@@ -48,7 +51,8 @@ class LeadService {
       email: 'jsmith@apexlogistics.com',
       whatsappNumber: '+971 55 333 4444',
       location: 'RAK',
-      requirement: 'Structured cabling and Wi-Fi access points for 10,000 sq ft warehouse.',
+      requirement:
+          'Structured cabling and Wi-Fi access points for 10,000 sq ft warehouse.',
       source: 'website',
       sourceDetail: 'Web form submission',
       campaign: 'Google Ads Search',
@@ -60,11 +64,13 @@ class LeadService {
       productInterest: 'Aruba Wi-Fi 6, Cat6A Cabling',
       status: 'contacted',
       stage: 'quotation_sent',
-      aiSummary: 'Enterprise warehouse networking inquiry. Requires high-density wireless coverage.',
+      aiSummary:
+          'Enterprise warehouse networking inquiry. Requires high-density wireless coverage.',
       aiCategory: 'Networking',
       aiUrgency: 'Medium',
       aiNextStep: 'Follow up on Quotation QT-2026-089 sent on Tuesday.',
-      aiDraftReply: 'Dear Mr. Smith, following up on our quotation for the Apex Logistics warehouse project. Have you had a chance to review the wireless coverage map proposal?',
+      aiDraftReply:
+          'Dear Mr. Smith, following up on our quotation for the Apex Logistics warehouse project. Have you had a chance to review the wireless coverage map proposal?',
       isDuplicate: false,
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
     ),
@@ -88,11 +94,13 @@ class LeadService {
       productInterest: 'Yeastar IP PBX, Grandstream IP Phones',
       status: 'qualified',
       stage: 'negotiation',
-      aiSummary: 'Upgrade existing analog PBX to IP PBX for 25 extension users across 2 floors.',
+      aiSummary:
+          'Upgrade existing analog PBX to IP PBX for 25 extension users across 2 floors.',
       aiCategory: 'Telecom',
       aiUrgency: 'Normal',
       aiNextStep: 'Finalize discount approval with management.',
-      aiDraftReply: 'Dear Fatima, we have reviewed your request for the 25 extension IP PBX system. Attached is our final revised commercial proposal with preferred pricing.',
+      aiDraftReply:
+          'Dear Fatima, we have reviewed your request for the 25 extension IP PBX system. Attached is our final revised commercial proposal with preferred pricing.',
       isDuplicate: false,
       createdAt: DateTime.now().subtract(const Duration(days: 5)),
     ),
@@ -115,11 +123,15 @@ class LeadService {
 
       if (search != null && search.isNotEmpty) {
         final query = search.toLowerCase();
-        filtered = filtered.where((l) =>
-            l.contactName.toLowerCase().contains(query) ||
-            (l.companyName?.toLowerCase().contains(query) ?? false) ||
-            l.requirement.toLowerCase().contains(query) ||
-            l.phone.contains(query)).toList();
+        filtered = filtered
+            .where(
+              (l) =>
+                  l.contactName.toLowerCase().contains(query) ||
+                  (l.companyName?.toLowerCase().contains(query) ?? false) ||
+                  l.requirement.toLowerCase().contains(query) ||
+                  l.phone.contains(query),
+            )
+            .toList();
       }
 
       if (branch != null && branch != 'All') {
@@ -161,7 +173,9 @@ class LeadService {
         'page': page,
         'limit': limit,
       },
-      fromJson: (json) => (json as List<dynamic>).map((e) => LeadModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => LeadModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -175,40 +189,32 @@ class LeadService {
       return ApiResponse<LeadModel>(success: true, data: lead);
     }
 
-    final res = await _apiService.get<LeadModel>(
+    return _apiService.get<LeadModel>(
       ApiEndpoints.leadDetail(id),
       fromJson: (json) => LeadModel.fromJson(json as Map<String, dynamic>),
     );
-    if (res.success && res.data != null) {
-      return res;
-    }
-
-    // Fallback for direct Supabase REST API (PostgREST format: GET /leads?id=eq.id)
-    return _apiService.get<LeadModel>(
-      ApiEndpoints.leads,
-      queryParameters: {'id': 'eq.$id'},
-      fromJson: (json) {
-        if (json is List && json.isNotEmpty) {
-          return LeadModel.fromJson(json.first as Map<String, dynamic>);
-        }
-        return LeadModel.fromJson(json as Map<String, dynamic>);
-      },
-    );
   }
 
-  Future<ApiResponse<LeadModel>> createLead(Map<String, dynamic> payload) async {
+  Future<ApiResponse<LeadModel>> createLead(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 400));
       final newLead = LeadModel.fromJson({
         'id': 'lead_${DateTime.now().millisecondsSinceEpoch}',
-        ...payload,
         'created_at': DateTime.now().toIso8601String(),
+        ...payload,
       });
       _mockLeads.insert(0, newLead);
-      return ApiResponse<LeadModel>(success: true, message: 'Lead created successfully', data: newLead);
+      return ApiResponse<LeadModel>(
+        success: true,
+        message: 'Lead created successfully',
+        data: newLead,
+      );
     }
 
-    var currentPayload = Map<String, dynamic>.from(payload)..removeWhere((key, value) => value == null);
+    var currentPayload = Map<String, dynamic>.from(payload)
+      ..removeWhere((key, value) => value == null);
 
     ApiResponse<LeadModel> res = await _apiService.post<LeadModel>(
       ApiEndpoints.leads,
@@ -218,9 +224,14 @@ class LeadService {
 
     // Dynamic resilient retry: automatically parse and strip missing column names from PGRST204 errors
     int maxRetries = 10;
-    while (!res.success && res.message != null && res.message!.contains('PGRST204') && maxRetries > 0) {
+    while (!res.success &&
+        res.message != null &&
+        res.message!.contains('PGRST204') &&
+        maxRetries > 0) {
       maxRetries--;
-      final match = RegExp(r"Could not find the '(.+?)' column").firstMatch(res.message!);
+      final match = RegExp(
+        r"Could not find the '(.+?)' column",
+      ).firstMatch(res.message!);
       if (match != null) {
         final missingCol = match.group(1);
         if (missingCol != null) {
@@ -228,7 +239,8 @@ class LeadService {
           res = await _apiService.post<LeadModel>(
             ApiEndpoints.leads,
             data: currentPayload,
-            fromJson: (json) => LeadModel.fromJson(json as Map<String, dynamic>),
+            fromJson: (json) =>
+                LeadModel.fromJson(json as Map<String, dynamic>),
           );
           continue;
         }
@@ -239,18 +251,22 @@ class LeadService {
     return res;
   }
 
-  Future<ApiResponse<LeadModel>> updateLead(String id, Map<String, dynamic> payload) async {
+  Future<ApiResponse<LeadModel>> updateLead(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final index = _mockLeads.indexWhere((l) => l.id == id);
       if (index != -1) {
         final existing = _mockLeads[index];
-        final updated = LeadModel.fromJson({
-          ...existing.toJson(),
-          ...payload,
-        });
+        final updated = LeadModel.fromJson({...existing.toJson(), ...payload});
         _mockLeads[index] = updated;
-        return ApiResponse<LeadModel>(success: true, message: 'Lead updated', data: updated);
+        return ApiResponse<LeadModel>(
+          success: true,
+          message: 'Lead updated',
+          data: updated,
+        );
       }
     }
 
@@ -297,7 +313,8 @@ class LeadService {
             id: 'act_102',
             leadId: leadId,
             type: 'call',
-            description: 'Initial discovery call conducted with Ahmed. Confirmed 40 camera count requirement.',
+            description:
+                'Initial discovery call conducted with Ahmed. Confirmed 40 camera count requirement.',
             createdBy: 'Sarah Connor',
             createdAt: now.subtract(const Duration(hours: 18)),
           ),
@@ -305,7 +322,8 @@ class LeadService {
             id: 'act_103',
             leadId: leadId,
             type: 'site_survey',
-            description: 'Site survey scheduled for tomorrow 10:00 AM in Dubai office.',
+            description:
+                'Site survey scheduled for tomorrow 10:00 AM in Dubai office.',
             createdBy: 'Sarah Connor',
             createdAt: now.subtract(const Duration(hours: 4)),
           ),
@@ -315,11 +333,17 @@ class LeadService {
 
     return _apiService.get<List<ActivityModel>>(
       ApiEndpoints.leadActivities(leadId),
-      fromJson: (json) => (json as List<dynamic>).map((e) => ActivityModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => ActivityModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
-  Future<ApiResponse<ActivityModel>> addActivity(String leadId, String type, String description) async {
+  Future<ApiResponse<ActivityModel>> addActivity(
+    String leadId,
+    String type,
+    String description,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final newAct = ActivityModel(
@@ -330,7 +354,11 @@ class LeadService {
         createdBy: 'Logged User',
         createdAt: DateTime.now(),
       );
-      return ApiResponse<ActivityModel>(success: true, message: 'Activity logged', data: newAct);
+      return ApiResponse<ActivityModel>(
+        success: true,
+        message: 'Activity logged',
+        data: newAct,
+      );
     }
 
     return _apiService.post<ActivityModel>(
@@ -369,7 +397,23 @@ class LeadService {
     );
   }
 
-  Future<ApiResponse<bool>> deleteActivity(String leadId, String activityId) async {
+  Future<ApiResponse<bool>> deleteLead(String id) async {
+    if (AppConfig.enableMockData) {
+      _mockLeads.removeWhere((l) => l.id == id);
+      return ApiResponse<bool>(success: true, data: true);
+    }
+    final res = await _apiService.delete<dynamic>(ApiEndpoints.leadDetail(id));
+    return ApiResponse<bool>(
+      success: res.success,
+      message: res.message,
+      data: res.success,
+    );
+  }
+
+  Future<ApiResponse<bool>> deleteActivity(
+    String leadId,
+    String activityId,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 200));
       return ApiResponse<bool>(success: true, data: true);
@@ -378,7 +422,32 @@ class LeadService {
     final res = await _apiService.delete<dynamic>(
       ApiEndpoints.leadActivityDetail(leadId, activityId),
     );
-    return ApiResponse<bool>(success: res.success, message: res.message, data: res.success);
+    return ApiResponse<bool>(
+      success: res.success,
+      message: res.message,
+      data: res.success,
+    );
+  }
+
+  Future<ApiResponse<void>> sendEmail(
+    String leadId, {
+    required String to,
+    required String subject,
+    required String body,
+    String? senderName,
+    String? senderEmail,
+  }) {
+    return _apiService.post<void>(
+      '/leads/$leadId/send-email',
+      data: {
+        'to': to,
+        'subject': subject,
+        'body': body,
+        if (senderName != null) 'sender_name': senderName,
+        if (senderEmail != null && senderEmail.isNotEmpty)
+          'sender_email': senderEmail,
+      },
+    );
   }
 
   Future<ApiResponse<String>> rewriteEmail({
@@ -412,7 +481,10 @@ class LeadService {
           data = data['data'];
         }
         if (data is Map && data.containsKey('rewritten')) {
-          return ApiResponse<String>(success: true, data: data['rewritten'].toString());
+          return ApiResponse<String>(
+            success: true,
+            data: data['rewritten'].toString(),
+          );
         }
         if (data is String) {
           return ApiResponse<String>(success: true, data: data);

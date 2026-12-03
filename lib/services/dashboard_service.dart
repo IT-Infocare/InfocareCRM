@@ -1,6 +1,7 @@
 import '../config/api_endpoints.dart';
 import '../config/app_config.dart';
 import '../models/api_response.dart';
+import '../models/follow_up_model.dart';
 import '../models/task_model.dart';
 import 'api_service.dart';
 
@@ -69,7 +70,8 @@ class DashboardOverviewData {
 
   factory DashboardOverviewData.fromJson(Map<String, dynamic> json) {
     final summaryJson = (json['summary'] as Map<String, dynamic>?) ?? {};
-    final sourcesJson = (json['leads_by_source'] as Map<String, dynamic>?) ?? {};
+    final sourcesJson =
+        (json['leads_by_source'] as Map<String, dynamic>?) ?? {};
     final followUpsList = (json['follow_ups'] as List<dynamic>?) ?? [];
     final briefingJson = json['briefing'];
     String briefingText = '';
@@ -82,18 +84,34 @@ class DashboardOverviewData {
     return DashboardOverviewData(
       summary: DashboardSummaryData.fromJson(summaryJson),
       leadsBySource: sourcesJson.map((k, v) => MapEntry(k, (v as num).toInt())),
-      followUps: followUpsList.map((t) => TaskModel.fromJson(t as Map<String, dynamic>)).toList(),
+      followUps: followUpsList
+          .map((t) => TaskModel.fromJson(t as Map<String, dynamic>))
+          .toList(),
       briefing: briefingText,
     );
   }
 }
 
 class DashboardService {
+  /// Overdue / today / upcoming reminders (tasks + lead follow-ups).
+  Future<ApiResponse<FollowUpsData>> getFollowUps({int limit = 100}) {
+    return _apiService.get<FollowUpsData>(
+      ApiEndpoints.dashboardFollowUps,
+      queryParameters: {
+        'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
+        'limit': limit,
+      },
+      fromJson: (json) => FollowUpsData.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
   final ApiService _apiService;
 
   DashboardService(this._apiService);
 
-  Future<ApiResponse<DashboardOverviewData>> getOverview({String? branch}) async {
+  Future<ApiResponse<DashboardOverviewData>> getOverview({
+    String? branch,
+  }) async {
     if (AppConfig.enableMockData) {
       final summaryRes = await getSummary(branch: branch);
       final sourcesRes = await getLeadsBySource(branch: branch);
@@ -102,12 +120,14 @@ class DashboardService {
       return ApiResponse<DashboardOverviewData>(
         success: true,
         data: DashboardOverviewData(
-          summary: summaryRes.data ?? DashboardSummaryData(
-            newLeadsThisWeek: 0,
-            openPipelineValue: 0,
-            quotesAwaitingReply: 0,
-            followUpsDue: 0,
-          ),
+          summary:
+              summaryRes.data ??
+              DashboardSummaryData(
+                newLeadsThisWeek: 0,
+                openPipelineValue: 0,
+                quotesAwaitingReply: 0,
+                followUpsDue: 0,
+              ),
           leadsBySource: sourcesRes.data ?? {},
           followUps: followUpsRes.data ?? [],
           briefing: briefingRes.data ?? '',
@@ -117,14 +137,16 @@ class DashboardService {
 
     return _apiService.get<DashboardOverviewData>(
       ApiEndpoints.dashboardOverview,
-      queryParameters: {
-        if (branch != null) 'branch': branch,
-      },
-      fromJson: (json) => DashboardOverviewData.fromJson(json as Map<String, dynamic>),
+      queryParameters: {if (branch != null) 'branch': branch},
+      fromJson: (json) =>
+          DashboardOverviewData.fromJson(json as Map<String, dynamic>),
     );
   }
 
-  Future<ApiResponse<DashboardSummaryData>> getSummary({String? branch, String? period}) async {
+  Future<ApiResponse<DashboardSummaryData>> getSummary({
+    String? branch,
+    String? period,
+  }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       return ApiResponse<DashboardSummaryData>(
@@ -144,11 +166,14 @@ class DashboardService {
         if (branch != null) 'branch': branch,
         if (period != null) 'period': period,
       },
-      fromJson: (json) => DashboardSummaryData.fromJson(json as Map<String, dynamic>),
+      fromJson: (json) =>
+          DashboardSummaryData.fromJson(json as Map<String, dynamic>),
     );
   }
 
-  Future<ApiResponse<Map<String, int>>> getLeadsBySource({String? branch}) async {
+  Future<ApiResponse<Map<String, int>>> getLeadsBySource({
+    String? branch,
+  }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       return ApiResponse<Map<String, int>>(
@@ -166,11 +191,15 @@ class DashboardService {
     return _apiService.get<Map<String, int>>(
       ApiEndpoints.dashboardLeadsBySource,
       queryParameters: {if (branch != null) 'branch': branch},
-      fromJson: (json) => (json as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toInt())),
+      fromJson: (json) => (json as Map<String, dynamic>).map(
+        (k, v) => MapEntry(k, (v as num).toInt()),
+      ),
     );
   }
 
-  Future<ApiResponse<List<TaskModel>>> getTodayFollowUps({String? branch}) async {
+  Future<ApiResponse<List<TaskModel>>> getTodayFollowUps({
+    String? branch,
+  }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final now = DateTime.now();
@@ -206,7 +235,9 @@ class DashboardService {
     return _apiService.get<List<TaskModel>>(
       ApiEndpoints.dashboardFollowUps,
       queryParameters: {if (branch != null) 'branch': branch},
-      fromJson: (json) => (json as List<dynamic>).map((e) => TaskModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => TaskModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -215,7 +246,8 @@ class DashboardService {
       await Future.delayed(const Duration(milliseconds: 300));
       return ApiResponse<String>(
         success: true,
-        data: 'Good morning! You have 7 follow-ups due today. 3 high-value deals in Dubai are in Quotation Sent stage for >5 days. 5 new leads captured overnight via WhatsApp.',
+        data:
+            'Good morning! You have 7 follow-ups due today. 3 high-value deals in Dubai are in Quotation Sent stage for >5 days. 5 new leads captured overnight via WhatsApp.',
       );
     }
 

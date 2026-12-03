@@ -40,8 +40,11 @@ class TaskModel {
       relatedToTitle: json['related_to_title'] as String?,
       assignedUserId: json['assigned_user_id'] as String? ?? '',
       assignedUserName: json['assigned_user_name'] as String? ?? 'Unassigned',
-      dueDate: json['due_date'] != null
-          ? DateTime.tryParse(json['due_date'].toString()) ?? DateTime.now().add(const Duration(days: 1))
+      dueDate: (json['due_at'] ?? json['due_date']) != null
+          ? DateTime.tryParse(
+                  (json['due_at'] ?? json['due_date']).toString(),
+                )?.toLocal() ??
+                DateTime.now().add(const Duration(days: 1))
           : DateTime.now().add(const Duration(days: 1)),
       priority: json['priority'] as String? ?? 'medium',
       status: json['status'] as String? ?? 'pending',
@@ -63,6 +66,7 @@ class TaskModel {
       'assigned_user_id': assignedUserId,
       'assigned_user_name': assignedUserName,
       'due_date': dueDate.toIso8601String(),
+      'due_at': dueDate.toUtc().toIso8601String(),
       'priority': priority,
       'status': status,
       'created_at': createdAt.toIso8601String(),
