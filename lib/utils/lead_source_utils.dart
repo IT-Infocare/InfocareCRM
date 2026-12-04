@@ -25,6 +25,8 @@ class LeadSourceUtils {
         return 'Website';
       case 'phone':
         return 'Phone Call';
+      case 'bni_reference':
+        return 'BNI Reference';
       default:
         return source.replaceAll('_', ' ').toUpperCase();
     }
@@ -39,6 +41,7 @@ class LeadSourceUtils {
       case 'walk_in':
         return Icons.directions_walk_outlined;
       case 'referral':
+      case 'bni_reference':
         return Icons.people_outline;
       case 'email':
         return Icons.email_outlined;
@@ -74,6 +77,7 @@ class LeadSourceUtils {
       case 'website':
         return const Color(0xFF0F766E);
       case 'referral':
+      case 'bni_reference':
         return const Color(0xFF8B5CF6);
       case 'phone':
         return const Color(0xFF3B82F6);

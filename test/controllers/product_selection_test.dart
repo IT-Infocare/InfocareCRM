@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infocare_crm/controllers/settings_controller.dart';
 import 'package:infocare_crm/controllers/product_controller.dart';
+import 'package:infocare_crm/models/product_model.dart';
 import 'package:infocare_crm/models/quotation_item_model.dart';
 import 'package:infocare_crm/services/api_service.dart';
 import 'package:get/get.dart';
@@ -17,38 +18,28 @@ void main() {
     Get.reset();
   });
 
-  test('SettingsController initializes with default product catalogue immediately', () {
-    final setCtrl = Get.put(SettingsController());
-    expect(setCtrl.products.isNotEmpty, isTrue);
-    expect(setCtrl.products.length, greaterThanOrEqualTo(10));
+  final sample = <ProductModel>[
+  ProductModel(id: 'p1', name: 'Hikvision 4MP IP Dome Camera', sku: 'HIK-1', category: 'CCTV', unitPrice: 350),
+  ProductModel(id: 'p2', name: 'Cisco Switch 24P', sku: 'CIS-1', category: 'Networking', unitPrice: 1200),
+  ProductModel(id: 'p3', name: 'Yeastar PBX', sku: 'YEA-1', category: 'Telecom', unitPrice: 2500),
+];
 
-    // Verify key products exist
-    final names = setCtrl.products.map((p) => p.name).toList();
-    expect(names.any((n) => n.contains('Hikvision')), isTrue);
-    expect(names.any((n) => n.contains('Cisco')), isTrue);
-    expect(names.any((n) => n.contains('Yeastar')), isTrue);
+  test('SettingsController starts with no hardcoded products', () {
+    final setCtrl = Get.put(SettingsController());
+    expect(setCtrl.products, isEmpty);
   });
 
-  test('ProductController initializes with default products and filters properly', () {
+  test('ProductController starts empty, then categories and filters work on loaded data', () {
     final prodCtrl = Get.put(ProductController());
-    expect(prodCtrl.products.isNotEmpty, isTrue);
+    expect(prodCtrl.products, isEmpty);
 
-    // Verify categories
+    prodCtrl.products.assignAll(sample);
     expect(prodCtrl.categories.contains('CCTV'), isTrue);
     expect(prodCtrl.categories.contains('Networking'), isTrue);
     expect(prodCtrl.categories.contains('Telecom'), isTrue);
 
-    // Filter by query
     prodCtrl.searchQuery.value = 'Hikvision';
-    expect(prodCtrl.filteredProducts.isNotEmpty, isTrue);
-    for (final p in prodCtrl.filteredProducts) {
-      expect(
-        p.name.toLowerCase().contains('hikvision') ||
-            p.sku.toLowerCase().contains('hikvision') ||
-            (p.category?.toLowerCase().contains('hikvision') ?? false),
-        isTrue,
-      );
-    }
+    expect(prodCtrl.filteredProducts.length, 1);
   });
 
   test('QuotationItemModel calculates line item total with discount correctly', () {

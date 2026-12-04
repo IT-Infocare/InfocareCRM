@@ -3,6 +3,7 @@ import 'auth_controller.dart';
 import '../models/api_response.dart';
 import '../models/branch_model.dart';
 import '../models/company_model.dart';
+import '../models/industry_model.dart';
 import '../models/product_bundle_model.dart';
 import '../models/product_model.dart';
 import '../models/user_model.dart';
@@ -10,125 +11,16 @@ import '../services/api_service.dart';
 import '../services/settings_service.dart';
 
 class SettingsController extends GetxController {
-  final SettingsService _settingsService = SettingsService(Get.find<ApiService>());
-
-  // Default seed products to guarantee immediate availability in drop-downs and offline/slow-network scenarios
-  static final List<ProductModel> defaultProducts = [
-    ProductModel(
-      id: 'prod_001',
-      name: 'Hikvision 4MP IP Dome Camera',
-      sku: 'HIK-CAM-4MP',
-      category: 'CCTV',
-      unitPrice: 350,
-      costPrice: 220,
-      description: '4MP Outdoor/Indoor IR Network Dome Camera with PoE',
-    ),
-    ProductModel(
-      id: 'prod_002',
-      name: 'Yeastar S50 IP PBX Phone System',
-      sku: 'YST-S50',
-      category: 'Telecom',
-      unitPrice: 4500,
-      costPrice: 3100,
-      description: 'Up to 50 users, 25 concurrent calls, unified communications',
-    ),
-    ProductModel(
-      id: 'prod_003',
-      name: 'Dahua 8-Channel 4K NVR Recorder',
-      sku: 'DH-NVR-4K',
-      category: 'CCTV',
-      unitPrice: 850,
-      costPrice: 550,
-      description: '8-Channel 4K PoE Network Video Recorder with 2TB HDD',
-    ),
-    ProductModel(
-      id: 'prod_004',
-      name: 'Fanvil X3U Enterprise IP Phone',
-      sku: 'FNV-X3U',
-      category: 'Telecom',
-      unitPrice: 220,
-      costPrice: 150,
-      description: 'Gigabit color screen IP phone with HD audio and PoE',
-    ),
-    ProductModel(
-      id: 'prod_005',
-      name: 'Cisco Catalyst 24-Port PoE+ Gigabit Switch',
-      sku: 'CS-C9200-24P',
-      category: 'Networking',
-      unitPrice: 3200,
-      costPrice: 2400,
-      description: '24 ports PoE+ (370W), 4x 1G SFP uplinks, managed layer 3',
-    ),
-    ProductModel(
-      id: 'prod_006',
-      name: 'Ubiquiti UniFi U6 Pro Access Point',
-      sku: 'UBNT-U6-PRO',
-      category: 'Networking',
-      unitPrice: 650,
-      costPrice: 480,
-      description: 'Dual-band WiFi 6 ceiling-mounted AP with PoE support',
-    ),
-    ProductModel(
-      id: 'prod_007',
-      name: 'ZKTeco Biometric Time Attendance & Access Control',
-      sku: 'ZK-BIO-A1',
-      category: 'Access Control',
-      unitPrice: 950,
-      costPrice: 650,
-      description: 'Fingerprint, RFID & PIN standalone access controller with TCP/IP',
-    ),
-    ProductModel(
-      id: 'prod_008',
-      name: 'Electro-Magnetic Lock 600lbs with Bracket',
-      sku: 'EM-LOCK-600',
-      category: 'Access Control',
-      unitPrice: 280,
-      costPrice: 160,
-      description: 'Fail-safe 280kg / 600lbs magnetic lock with ZL bracket & LED',
-    ),
-    ProductModel(
-      id: 'prod_009',
-      name: 'CommScope Cat6 UTP Cable Box (305m)',
-      sku: 'CAB-CAT6-305M',
-      category: 'Cabling',
-      unitPrice: 420,
-      costPrice: 310,
-      description: 'Pure copper 4-pair 23AWG Cat6 network cable roll 305m',
-    ),
-    ProductModel(
-      id: 'prod_010',
-      name: 'Structured Cabling & Termination (per point)',
-      sku: 'SRV-CAB-PNT',
-      category: 'Services',
-      unitPrice: 120,
-      costPrice: 60,
-      description: 'Pulling, routing, labeling, faceplate termination & testing per point',
-    ),
-    ProductModel(
-      id: 'prod_011',
-      name: 'CCTV Installation & Configuration (per camera)',
-      sku: 'SRV-CCTV-INST',
-      category: 'Services',
-      unitPrice: 150,
-      costPrice: 75,
-      description: 'Mounting, angling, IP configuration, remote view setup & testing',
-    ),
-    ProductModel(
-      id: 'prod_012',
-      name: 'Annual Maintenance Contract (AMC) - 1 Year',
-      sku: 'SRV-AMC-1YR',
-      category: 'Services',
-      unitPrice: 2500,
-      costPrice: 1200,
-      description: 'Quarterly preventive maintenance visits, on-call emergency support',
-    ),
-  ];
+  final SettingsService _settingsService = SettingsService(
+    Get.find<ApiService>(),
+  );
 
   final RxBool isLoading = true.obs;
   final RxList<UserModel> users = <UserModel>[].obs;
   final RxList<CompanyModel> companies = <CompanyModel>[].obs;
   final RxList<BranchModel> branches = <BranchModel>[].obs;
-  final RxList<ProductModel> products = RxList<ProductModel>(defaultProducts);
+  final RxList<IndustryModel> industries = <IndustryModel>[].obs;
+  final RxList<ProductModel> products = <ProductModel>[].obs;
   final RxList<ProductBundleModel> productBundles = <ProductBundleModel>[].obs;
   final RxInt selectedTabIndex = 0.obs;
 
@@ -147,6 +39,7 @@ class SettingsController extends GetxController {
         _settingsService.getBranches(),
         _settingsService.getProducts(),
         _settingsService.getProductBundles(),
+        _settingsService.getIndustries(),
       ]);
 
       final uRes = results[0] as ApiResponse<List<UserModel>>;
@@ -165,18 +58,16 @@ class SettingsController extends GetxController {
 
       final pRes = results[3] as ApiResponse<List<ProductModel>>;
       if (pRes.success && pRes.data != null) {
-        final serverList = pRes.data!;
-        final merged = <ProductModel>[...serverList];
-        for (final def in defaultProducts) {
-          if (!merged.any((p) => p.id == def.id || (p.sku.isNotEmpty && p.sku == def.sku))) {
-            merged.add(def);
-          }
-        }
-        products.assignAll(merged);
+        // Database is the source of truth, including when empty.
+        products.assignAll(pRes.data!);
       }
 
       final pbRes = results[4] as ApiResponse<List<ProductBundleModel>>;
-      if (pbRes.success && pbRes.data != null) productBundles.assignAll(pbRes.data!);
+      if (pbRes.success && pbRes.data != null)
+        productBundles.assignAll(pbRes.data!);
+
+      final iRes = results[5] as ApiResponse<List<IndustryModel>>;
+      if (iRes.success && iRes.data != null) _setIndustries(iRes.data!);
     } catch (_) {
       // keep current data on network failure
     } finally {
@@ -189,7 +80,8 @@ class SettingsController extends GetxController {
       return companies.isNotEmpty ? companies.first.name : 'InfoCare Systems';
     }
     final found = companies.where((c) => c.id == companyId).firstOrNull;
-    return found?.name ?? (companies.isNotEmpty ? companies.first.name : 'InfoCare Systems');
+    return found?.name ??
+        (companies.isNotEmpty ? companies.first.name : 'InfoCare Systems');
   }
 
   Future<bool> createCompany(Map<String, dynamic> payload) async {
@@ -197,7 +89,10 @@ class SettingsController extends GetxController {
     if (res.success && res.data != null) {
       companies.insert(0, res.data!);
       Get.back();
-      Get.snackbar('Success', 'Parent Company "${res.data!.name}" created successfully');
+      Get.snackbar(
+        'Success',
+        'Parent Company "${res.data!.name}" created successfully',
+      );
       return true;
     }
     Get.snackbar('Error', res.message ?? 'Failed to create company');
@@ -326,6 +221,46 @@ class SettingsController extends GetxController {
       return true;
     }
     Get.snackbar('Error', res.message ?? 'Failed to delete branch');
+    return false;
+  }
+
+  // ---------------- Industry Master ----------------
+  void _setIndustries(List<IndustryModel> list) {
+    final sorted = List<IndustryModel>.of(list)
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    industries.assignAll(sorted);
+    if (Get.isRegistered<AuthController>())
+      AuthController.to.industries.assignAll(sorted);
+  }
+
+  Future<bool> createIndustry(Map<String, dynamic> payload) async {
+    final created = await AuthController.to.createIndustry(payload);
+    if (created == null) return false;
+    _setIndustries(AuthController.to.industries);
+    return true;
+  }
+
+  Future<bool> updateIndustry(String id, Map<String, dynamic> payload) async {
+    final res = await _settingsService.updateIndustry(id, payload);
+    if (res.success && res.data != null) {
+      _setIndustries(
+        industries.map((i) => i.id == id ? res.data! : i).toList(),
+      );
+      Get.snackbar('Success', 'Industry updated successfully');
+      return true;
+    }
+    Get.snackbar('Error', res.message ?? 'Failed to update industry');
+    return false;
+  }
+
+  Future<bool> deleteIndustry(String id) async {
+    final res = await _settingsService.deleteIndustry(id);
+    if (res.success) {
+      _setIndustries(industries.where((i) => i.id != id).toList());
+      Get.snackbar('Success', 'Industry deleted successfully');
+      return true;
+    }
+    Get.snackbar('Error', res.message ?? 'Failed to delete industry');
     return false;
   }
 }

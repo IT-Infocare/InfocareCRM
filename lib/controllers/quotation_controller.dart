@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../models/quotation_item_model.dart';
+import '../models/api_response.dart';
 import '../models/quotation_model.dart';
 import '../services/api_service.dart';
 import '../services/quotation_service.dart';
@@ -7,7 +8,9 @@ import '../services/quotation_service.dart';
 import 'auth_controller.dart';
 
 class QuotationController extends GetxController {
-  final QuotationService _quotationService = QuotationService(Get.find<ApiService>());
+  final QuotationService _quotationService = QuotationService(
+    Get.find<ApiService>(),
+  );
 
   final RxBool isLoading = true.obs;
   final RxList<QuotationModel> quotations = <QuotationModel>[].obs;
@@ -28,11 +31,26 @@ class QuotationController extends GetxController {
       isLoading.value = true;
     }
     try {
-      final selectedBranch = Get.isRegistered<AuthController>() ? AuthController.to.selectedBranch.value : 'All';
-      final res = await _quotationService.getQuotations(
-        status: selectedFilterStatus.value != 'All' ? selectedFilterStatus.value : null,
-        branch: selectedBranch != 'All' ? selectedBranch : null,
-      );
+      final selectedBranch = Get.isRegistered<AuthController>()
+          ? AuthController.to.selectedBranch.value
+          : 'All';
+      final filter = Get.isRegistered<AuthController>()
+          ? AuthController.to.resolveBranchFilter(selectedBranch)
+          : null;
+      Future<ApiResponse<List<QuotationModel>>> run(String? b) =>
+          _quotationService.getQuotations(
+            status: selectedFilterStatus.value != 'All'
+                ? selectedFilterStatus.value
+                : null,
+            branch: b,
+          );
+      final res = Get.isRegistered<AuthController>()
+          ? await AuthController.to.fetchMerged<QuotationModel>(
+              filter,
+              run,
+              (q) => q.id,
+            )
+          : await run(filter);
       if (res.success && res.data != null) {
         quotations.assignAll(res.data!);
       }
@@ -67,7 +85,10 @@ class QuotationController extends GetxController {
     } catch (_) {}
   }
 
-  Future<void> addLineItem(String quotationId, QuotationItemModel newItem) async {
+  Future<void> addLineItem(
+    String quotationId,
+    QuotationItemModel newItem,
+  ) async {
     final current = selectedQuotation.value;
     if (current == null) return;
 
@@ -149,11 +170,16 @@ class QuotationController extends GetxController {
     }
   }
 
-  Future<void> updateLineItem(String quotationId, QuotationItemModel updatedItem) async {
+  Future<void> updateLineItem(
+    String quotationId,
+    QuotationItemModel updatedItem,
+  ) async {
     final current = selectedQuotation.value;
     if (current == null) return;
 
-    final updatedItems = current.items.map((i) => i.id == updatedItem.id ? updatedItem : i).toList();
+    final updatedItems = current.items
+        .map((i) => i.id == updatedItem.id ? updatedItem : i)
+        .toList();
     num sub = 0;
     for (var i in updatedItems) {
       sub += i.lineTotal;
@@ -220,7 +246,10 @@ class QuotationController extends GetxController {
     final res = await _quotationService.regenerateAiDraft(id);
     if (res.success && res.data != null) {
       selectedQuotation.value = res.data;
-      Get.snackbar('AI regenerated', 'New AI quotation draft line suggestions loaded');
+      Get.snackbar(
+        'AI regenerated',
+        'New AI quotation draft line suggestions loaded',
+      );
     }
   }
 

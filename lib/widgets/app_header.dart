@@ -4,16 +4,19 @@ import '../config/app_routes.dart';
 import '../config/app_theme.dart';
 import '../controllers/auth_controller.dart';
 import '../utils/formatters.dart';
+import 'app_logo.dart';
 import 'branch_selector.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
+  final bool showLogo;
 
   const AppHeader({
     super.key,
     required this.title,
     this.actions,
+    this.showLogo = false,
   });
 
   @override
@@ -25,9 +28,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       height: preferredSize.height,
       decoration: const BoxDecoration(
         color: AppTheme.surface,
-        border: Border(
-          bottom: BorderSide(color: AppTheme.border, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: AppTheme.border, width: 1)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
@@ -35,6 +36,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           Expanded(
             child: Row(
               children: [
+                if (showLogo) ...[
+                  const AppLogo(height: 30),
+                  const SizedBox(width: 16),
+                ],
                 Flexible(
                   child: Text(
                     title,
@@ -56,7 +61,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           if (actions != null) ...actions!,
           const SizedBox(width: 12),
           IconButton(
-            icon: const Icon(Icons.notifications_outlined, color: AppTheme.textSecondary),
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: AppTheme.textSecondary,
+            ),
             onPressed: () {
               Get.snackbar(
                 'Notifications',
@@ -76,7 +84,9 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
             return PopupMenuButton<String>(
               offset: const Offset(0, 48),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               itemBuilder: (context) => [
                 PopupMenuItem<String>(
                   enabled: false,
@@ -85,11 +95,17 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Text(
                         user?.name ?? 'User',
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                       Text(
                         'Role: ${AppFormatters.enumToHuman(user?.role ?? '')}',
-                        style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                       const Divider(),
                     ],
@@ -159,7 +175,11 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ],
                   ),
-                  const Icon(Icons.keyboard_arrow_down, size: 16, color: AppTheme.textSecondary),
+                  const Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 16,
+                    color: AppTheme.textSecondary,
+                  ),
                 ],
               ),
             );

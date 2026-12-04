@@ -54,13 +54,22 @@ class CustomerService {
     ),
   ];
 
-  Future<ApiResponse<List<CustomerModel>>> getCustomers({String? search, String? branch}) async {
+  Future<ApiResponse<List<CustomerModel>>> getCustomers({
+    String? search,
+    String? branch,
+  }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       var list = List<CustomerModel>.from(_mockCustomers);
       if (search != null && search.isNotEmpty) {
         final q = search.toLowerCase();
-        list = list.where((c) => c.name.toLowerCase().contains(q) || (c.companyName?.toLowerCase().contains(q) ?? false)).toList();
+        list = list
+            .where(
+              (c) =>
+                  c.name.toLowerCase().contains(q) ||
+                  (c.companyName?.toLowerCase().contains(q) ?? false),
+            )
+            .toList();
       }
       if (branch != null && branch != 'All') {
         list = list.where((c) => c.branch == branch).toList();
@@ -74,36 +83,31 @@ class CustomerService {
         if (search != null) 'search': search,
         if (branch != null) 'branch': branch,
       },
-      fromJson: (json) => (json as List<dynamic>).map((e) => CustomerModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => CustomerModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
   Future<ApiResponse<CustomerModel>> getCustomerById(String id) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 200));
-      final c = _mockCustomers.firstWhere((x) => x.id == id, orElse: () => _mockCustomers.first);
+      final c = _mockCustomers.firstWhere(
+        (x) => x.id == id,
+        orElse: () => _mockCustomers.first,
+      );
       return ApiResponse<CustomerModel>(success: true, data: c);
     }
 
-    final res = await _apiService.get<CustomerModel>(
+    return _apiService.get<CustomerModel>(
       ApiEndpoints.customerDetail(id),
       fromJson: (json) => CustomerModel.fromJson(json as Map<String, dynamic>),
     );
-    if (res.success && res.data != null) return res;
-
-    return _apiService.get<CustomerModel>(
-      ApiEndpoints.customers,
-      queryParameters: {'id': 'eq.$id'},
-      fromJson: (json) {
-        if (json is List && json.isNotEmpty) {
-          return CustomerModel.fromJson(json.first as Map<String, dynamic>);
-        }
-        return CustomerModel.fromJson(json as Map<String, dynamic>);
-      },
-    );
   }
 
-  Future<ApiResponse<CustomerModel>> createCustomer(Map<String, dynamic> payload) async {
+  Future<ApiResponse<CustomerModel>> createCustomer(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final newCustomer = CustomerModel.fromJson({
@@ -121,11 +125,42 @@ class CustomerService {
         'created_at': DateTime.now().toIso8601String(),
       });
       _mockCustomers.insert(0, newCustomer);
-      return ApiResponse<CustomerModel>(success: true, message: 'Customer created successfully', data: newCustomer);
+      return ApiResponse<CustomerModel>(
+        success: true,
+        message: 'Customer created successfully',
+        data: newCustomer,
+      );
     }
 
     return _apiService.post<CustomerModel>(
       ApiEndpoints.customers,
+      data: payload,
+      fromJson: (json) => CustomerModel.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
+  Future<ApiResponse<CustomerModel>> updateCustomer(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    if (AppConfig.enableMockData) {
+      final idx = _mockCustomers.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final merged = CustomerModel.fromJson({
+          ..._mockCustomers[idx].toJson(),
+          ...payload,
+        });
+        _mockCustomers[idx] = merged;
+        return ApiResponse<CustomerModel>(
+          success: true,
+          message: 'Customer updated',
+          data: merged,
+        );
+      }
+    }
+
+    return _apiService.put<CustomerModel>(
+      '/customers/$id',
       data: payload,
       fromJson: (json) => CustomerModel.fromJson(json as Map<String, dynamic>),
     );

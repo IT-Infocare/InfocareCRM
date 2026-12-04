@@ -14,6 +14,7 @@ class AppConstants {
     'whatsapp',
     'website',
     'phone',
+    'bni_reference',
   ];
 
   // Lead Statuses

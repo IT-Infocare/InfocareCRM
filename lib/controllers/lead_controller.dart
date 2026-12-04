@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/activity_model.dart';
+import '../models/api_response.dart';
 import '../models/lead_model.dart';
 import '../models/deal_model.dart';
 import '../models/pagination_model.dart';
@@ -45,14 +46,27 @@ class LeadController extends GetxController {
     }
     currentPage.value = page;
     try {
-      final selectedBranch = Get.isRegistered<AuthController>() ? AuthController.to.selectedBranch.value : 'All';
-      final res = await _leadService.getLeads(
-        search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
-        branch: selectedBranch != 'All' ? selectedBranch : null,
-        source: selectedSource.value != 'All' ? selectedSource.value : null,
-        status: selectedStatus.value != 'All' ? selectedStatus.value : null,
-        page: page,
-      );
+      final selectedBranch = Get.isRegistered<AuthController>()
+          ? AuthController.to.selectedBranch.value
+          : 'All';
+      final filter = Get.isRegistered<AuthController>()
+          ? AuthController.to.resolveBranchFilter(selectedBranch)
+          : null;
+      Future<ApiResponse<List<LeadModel>>> run(String? b) =>
+          _leadService.getLeads(
+            search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
+            branch: b,
+            source: selectedSource.value != 'All' ? selectedSource.value : null,
+            status: selectedStatus.value != 'All' ? selectedStatus.value : null,
+            page: page,
+          );
+      final res = Get.isRegistered<AuthController>()
+          ? await AuthController.to.fetchMerged<LeadModel>(
+              filter,
+              run,
+              (l) => l.id,
+            )
+          : await run(filter);
       if (res.success && res.data != null) {
         leads.assignAll(res.data!);
         pagination.value = res.pagination;
@@ -87,9 +101,14 @@ class LeadController extends GetxController {
     }
   }
 
-  final CustomerService _customerService = CustomerService(Get.find<ApiService>());
+  final CustomerService _customerService = CustomerService(
+    Get.find<ApiService>(),
+  );
 
-  Future<bool> createLead(Map<String, dynamic> payload, {bool createCustomer = true}) async {
+  Future<bool> createLead(
+    Map<String, dynamic> payload, {
+    bool createCustomer = true,
+  }) async {
     final finalPayload = Map<String, dynamic>.from(payload);
 
     // Create Customer in customers table first if createCustomer is true
@@ -100,6 +119,11 @@ class LeadController extends GetxController {
         'email': payload['email'] ?? '',
         'phone': payload['phone'] ?? '',
         'branch': payload['branch'] ?? 'Dubai',
+        'industry_id': payload['industry_id'],
+        'designation': payload['designation'],
+        'contact_name_2': payload['contact_name_2'],
+        'contact_number_2': payload['contact_number_2'],
+        'designation_2': payload['designation_2'],
       });
       if (custRes.success && custRes.data != null) {
         finalPayload['customer_id'] = custRes.data!.id;
@@ -144,7 +168,11 @@ class LeadController extends GetxController {
     }
   }
 
-  Future<bool> updateLeadStage(String leadId, String newStage, {String? lostReason}) async {
+  Future<bool> updateLeadStage(
+    String leadId,
+    String newStage, {
+    String? lostReason,
+  }) async {
     final derivedStatus = LeadStageUtils.deriveStatusFromStage(newStage);
     final idx = leads.indexWhere((l) => l.id == leadId);
     LeadModel? oldLead;
@@ -153,18 +181,28 @@ class LeadController extends GetxController {
       leads[idx] = oldLead.copyWith(stage: newStage, status: derivedStatus);
     }
     if (selectedLead.value?.id == leadId) {
-      selectedLead.value = selectedLead.value!.copyWith(stage: newStage, status: derivedStatus);
+      selectedLead.value = selectedLead.value!.copyWith(
+        stage: newStage,
+        status: derivedStatus,
+      );
     }
 
     // Synchronize PipelineController if registered
     DealModel? oldDeal;
     int dealIdx = -1;
-    final pipeCtrl = Get.isRegistered<PipelineController>() ? Get.find<PipelineController>() : null;
+    final pipeCtrl = Get.isRegistered<PipelineController>()
+        ? Get.find<PipelineController>()
+        : null;
     if (pipeCtrl != null) {
-      dealIdx = pipeCtrl.deals.indexWhere((d) => d.id == leadId || d.leadId == leadId);
+      dealIdx = pipeCtrl.deals.indexWhere(
+        (d) => d.id == leadId || d.leadId == leadId,
+      );
       if (dealIdx != -1) {
         oldDeal = pipeCtrl.deals[dealIdx];
-        pipeCtrl.deals[dealIdx] = oldDeal.copyWith(stage: newStage, lostReason: lostReason);
+        pipeCtrl.deals[dealIdx] = oldDeal.copyWith(
+          stage: newStage,
+          lostReason: lostReason,
+        );
       }
     }
 
@@ -176,8 +214,12 @@ class LeadController extends GetxController {
 
     if (!res.success) {
       if (idx != -1 && oldLead != null) leads[idx] = oldLead;
-      if (selectedLead.value?.id == leadId && oldLead != null) selectedLead.value = oldLead;
-      if (pipeCtrl != null && dealIdx != -1 && oldDeal != null) pipeCtrl.deals[dealIdx] = oldDeal;
+      if (selectedLead.value?.id == leadId && oldLead != null) {
+        selectedLead.value = oldLead;
+      }
+      if (pipeCtrl != null && dealIdx != -1 && oldDeal != null) {
+        pipeCtrl.deals[dealIdx] = oldDeal;
+      }
       Get.snackbar('Error', res.message ?? 'Failed to update stage');
       return false;
     }
@@ -191,19 +233,36 @@ class LeadController extends GetxController {
     return true;
   }
 
-  Future<void> addActivity(String leadId, String type, String description) async {
+  Future<void> addActivity(
+    String leadId,
+    String type,
+    String description,
+  ) async {
     final res = await _leadService.addActivity(leadId, type, description);
     if (res.success && res.data != null) {
       leadActivities.insert(0, res.data!);
     }
   }
 
-  Future<bool> updateActivity(String leadId, String activityId, String type, String description) async {
-    final res = await _leadService.updateActivity(leadId, activityId, type: type, description: description);
+  Future<bool> updateActivity(
+    String leadId,
+    String activityId,
+    String type,
+    String description,
+  ) async {
+    final res = await _leadService.updateActivity(
+      leadId,
+      activityId,
+      type: type,
+      description: description,
+    );
     if (res.success) {
       final idx = leadActivities.indexWhere((a) => a.id == activityId);
       if (idx != -1) {
-        leadActivities[idx] = leadActivities[idx].copyWith(type: type, description: description);
+        leadActivities[idx] = leadActivities[idx].copyWith(
+          type: type,
+          description: description,
+        );
       } else if (res.data != null) {
         leadActivities.insert(0, res.data!);
       }
@@ -218,6 +277,18 @@ class LeadController extends GetxController {
       Get.snackbar('Error', res.message ?? 'Failed to update activity');
       return false;
     }
+  }
+
+  Future<bool> deleteLead(String id) async {
+    final res = await _leadService.deleteLead(id);
+    if (res.success) {
+      leads.removeWhere((l) => l.id == id);
+      if (selectedLead.value?.id == id) selectedLead.value = null;
+      Get.snackbar('Success', 'Lead deleted successfully');
+      return true;
+    }
+    Get.snackbar('Error', res.message ?? 'Failed to delete lead');
+    return false;
   }
 
   Future<bool> deleteActivity(String leadId, String activityId) async {
@@ -237,34 +308,80 @@ class LeadController extends GetxController {
     }
   }
 
-  Future<void> sendEmailToLead(LeadModel lead, String content) async {
-    final targetEmail = lead.email.isNotEmpty ? lead.email : 'client@company.ae';
-    await addActivity(
-      lead.id,
-      'email',
-      'Sent follow-up email to $targetEmail: "$content"',
-    );
-    Get.snackbar(
-      'Email Sent Successfully',
-      'Message sent to $targetEmail from ${lead.branch} company email',
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: const Color(0xFF0F766E),
-      colorText: const Color(0xFFFFFFFF),
-      duration: const Duration(seconds: 4),
-    );
+  final RxBool isSendingEmail = false.obs;
+
+  /// Sends a real email through the API, in the current user's name (replies and CC go to them).
+  Future<bool> sendEmailToLead(
+    LeadModel lead,
+    String content, {
+    required String to,
+    required String subject,
+  }) async {
+    isSendingEmail.value = true;
+    try {
+      final user = Get.isRegistered<AuthController>()
+          ? AuthController.to.currentUser.value
+          : null;
+      final res = await _leadService.sendEmail(
+        lead.id,
+        to: to,
+        subject: subject,
+        body: content,
+        senderName: user?.name ?? user?.username,
+        senderEmail: user?.email,
+      );
+      if (res.success) {
+        await addActivity(
+          lead.id,
+          'email',
+          'Sent email to $to - Subject: "$subject"\n$content',
+        );
+        Get.snackbar(
+          'Email Sent',
+          'Message sent to $to',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: const Color(0xFF0F766E),
+          colorText: const Color(0xFFFFFFFF),
+          duration: const Duration(seconds: 4),
+        );
+        return true;
+      }
+      Get.snackbar(
+        'Email not sent',
+        res.message ?? 'The email could not be sent',
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 6),
+      );
+      return false;
+    } finally {
+      isSendingEmail.value = false;
+    }
   }
 
   Future<void> approveAiDraftReply() async {
     if (selectedLead.value == null) return;
-    await sendEmailToLead(selectedLead.value!, selectedLead.value!.aiDraftReply ?? '');
+    final l = selectedLead.value!;
+    await sendEmailToLead(
+      l,
+      l.aiDraftReply ?? '',
+      to: l.email,
+      subject: 'Follow-up from Infocare',
+    );
   }
 
-  Future<String?> rewriteEmailWithClaude(String currentDraft, {String? tone, String? apiKey}) async {
+  Future<String?> rewriteEmailWithClaude(
+    String currentDraft, {
+    String? tone,
+    String? apiKey,
+  }) async {
     final lead = selectedLead.value;
     if (lead == null) return null;
     isRewriting.value = true;
     try {
-      final user = Get.isRegistered<AuthController>() ? AuthController.to.currentUser.value : null;
+      final user = Get.isRegistered<AuthController>()
+          ? AuthController.to.currentUser.value
+          : null;
       final senderName = user?.name ?? user?.username ?? 'Account Manager';
 
       final res = await _leadService.rewriteEmail(
@@ -289,7 +406,10 @@ class LeadController extends GetxController {
         );
         return rewritten;
       } else {
-        Get.snackbar('Notice', res.message ?? 'Could not rewrite draft at this time');
+        Get.snackbar(
+          'Notice',
+          res.message ?? 'Could not rewrite draft at this time',
+        );
         return null;
       }
     } finally {

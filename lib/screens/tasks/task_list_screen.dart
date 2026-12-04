@@ -45,7 +45,8 @@ class TaskListScreen extends StatelessWidget {
                         Obx(() {
                           return FilterChipBar(
                             options: ['All', ...AppConstants.taskStatuses],
-                            selectedOption: controller.selectedStatusFilter.value,
+                            selectedOption:
+                                controller.selectedStatusFilter.value,
                             onSelected: (val) {
                               controller.selectedStatusFilter.value = val;
                               controller.fetchTasks();
@@ -61,22 +62,39 @@ class TaskListScreen extends StatelessWidget {
                                   DataCell(
                                     Text(
                                       t.title,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                  DataCell(Text(t.relatedToTitle ?? 'Lead / Deal')),
+                                  DataCell(Text(t.relatedToTitle ?? '-')),
                                   DataCell(Text(t.assignedUserName)),
-                                  DataCell(Text(AppDateUtils.formatDateTime(t.dueDate, format: 'MMM dd, hh:mm a'))),
+                                  DataCell(
+                                    Text(
+                                      AppDateUtils.formatDateTime(
+                                        t.dueDate,
+                                        format: 'MMM dd, hh:mm a',
+                                      ),
+                                    ),
+                                  ),
                                   DataCell(
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppTheme.accentTealBg,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         t.priority.toUpperCase(),
-                                        style: const TextStyle(fontSize: 10, color: AppTheme.primaryTeal, fontWeight: FontWeight.bold),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppTheme.primaryTeal,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -84,11 +102,22 @@ class TaskListScreen extends StatelessWidget {
                                   DataCell(
                                     t.status != 'completed'
                                         ? TextButton.icon(
-                                            onPressed: () => controller.updateTaskStatus(t.id, 'completed'),
-                                            icon: const Icon(Icons.check_circle_outline, size: 16),
+                                            onPressed: () =>
+                                                controller.updateTaskStatus(
+                                                  t.id,
+                                                  'completed',
+                                                ),
+                                            icon: const Icon(
+                                              Icons.check_circle_outline,
+                                              size: 16,
+                                            ),
                                             label: const Text('Mark Done'),
                                           )
-                                        : const Icon(Icons.check_circle, color: AppTheme.success, size: 20),
+                                        : const Icon(
+                                            Icons.check_circle,
+                                            color: AppTheme.success,
+                                            size: 20,
+                                          ),
                                   ),
                                 ],
                               );

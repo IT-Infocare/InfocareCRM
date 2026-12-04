@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:infocare_crm/controllers/settings_controller.dart';
+import 'package:infocare_crm/models/product_model.dart';
 import 'package:infocare_crm/models/quotation_item_model.dart';
 import 'package:infocare_crm/screens/quotes/forms/quotation_line_form.dart';
 import 'package:infocare_crm/services/api_service.dart';
@@ -12,7 +13,11 @@ void main() {
   setUp(() {
     Get.reset();
     Get.put(ApiService());
-    Get.put(SettingsController());
+    Get.put(SettingsController()).products.assignAll(<ProductModel>[
+      ProductModel(id: 'p1', name: 'Hikvision 4MP IP Dome Camera', sku: 'HIK-1', category: 'CCTV', unitPrice: 350),
+      ProductModel(id: 'p2', name: 'Cisco Switch 24P', sku: 'CIS-1', category: 'Networking', unitPrice: 1200),
+      ProductModel(id: 'p3', name: 'Yeastar PBX', sku: 'YEA-1', category: 'Telecom', unitPrice: 2500),
+    ]);
   });
 
   tearDown(() {

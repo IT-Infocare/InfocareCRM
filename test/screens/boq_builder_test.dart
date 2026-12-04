@@ -6,7 +6,6 @@ import 'package:infocare_crm/controllers/settings_controller.dart';
 import 'package:infocare_crm/models/quotation_item_model.dart';
 import 'package:infocare_crm/models/quotation_model.dart';
 import 'package:infocare_crm/screens/quotes/forms/quotation_line_form.dart';
-import 'package:infocare_crm/screens/quotes/quotation_detail_screen.dart';
 import 'package:infocare_crm/services/api_service.dart';
 
 void main() {

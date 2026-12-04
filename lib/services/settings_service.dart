@@ -3,6 +3,7 @@ import '../config/app_config.dart';
 import '../models/api_response.dart';
 import '../models/branch_model.dart';
 import '../models/company_model.dart';
+import '../models/industry_model.dart';
 import '../models/product_bundle_model.dart';
 import '../models/product_model.dart';
 import '../models/user_model.dart';
@@ -28,18 +29,59 @@ class SettingsService {
       phone: '+971 4 321 0000',
       email: 'info@infocaresystems.com',
       taxNumber: '100293847500001',
-      notes: 'Parent enterprise entity managing InfoCare regional branches across UAE and the Middle East.',
+      notes:
+          'Parent enterprise entity managing InfoCare regional branches across UAE and the Middle East.',
       isActive: true,
       branchCount: 3,
     ),
   ];
 
   final List<UserModel> _mockUsers = [
-    UserModel(id: 'a0000000-0000-4000-a000-000000000001', username: 'Admin', name: 'System Administrator', email: 'admin@infocare.ae', role: 'admin', branch: 'Dubai', phone: '+971 50 100 0000'),
-    UserModel(id: 'usr_1001', username: 'sarah.c', name: 'Sarah Connor', email: 'sarah.c@infocare.ae', role: 'admin', branch: 'Dubai', phone: '+971 50 123 4567'),
-    UserModel(id: 'usr_1002', username: 'ali.m', name: 'Ali Mansoor', email: 'ali.m@infocare.ae', role: 'branch_sales', branch: 'Iraq', phone: '+964 770 123 4567'),
-    UserModel(id: 'usr_1003', username: 'rashid.n', name: 'Rashid Al Nuaimi', email: 'rashid.n@infocare.ae', role: 'branch_sales', branch: 'Sharjah', phone: '+971 52 888 9999'),
-    UserModel(id: 'usr_1004', username: 'dir', name: 'Management Director', email: 'dir@infocare.ae', role: 'management', branch: 'Dubai', phone: '+971 50 999 0000'),
+    UserModel(
+      id: 'a0000000-0000-4000-a000-000000000001',
+      username: 'Admin',
+      name: 'System Administrator',
+      email: 'admin@infocare.ae',
+      role: 'admin',
+      branch: 'Dubai',
+      phone: '+971 50 100 0000',
+    ),
+    UserModel(
+      id: 'usr_1001',
+      username: 'sarah.c',
+      name: 'Sarah Connor',
+      email: 'sarah.c@infocare.ae',
+      role: 'admin',
+      branch: 'Dubai',
+      phone: '+971 50 123 4567',
+    ),
+    UserModel(
+      id: 'usr_1002',
+      username: 'ali.m',
+      name: 'Ali Mansoor',
+      email: 'ali.m@infocare.ae',
+      role: 'branch_sales',
+      branch: 'Iraq',
+      phone: '+964 770 123 4567',
+    ),
+    UserModel(
+      id: 'usr_1003',
+      username: 'rashid.n',
+      name: 'Rashid Al Nuaimi',
+      email: 'rashid.n@infocare.ae',
+      role: 'branch_sales',
+      branch: 'Sharjah',
+      phone: '+971 52 888 9999',
+    ),
+    UserModel(
+      id: 'usr_1004',
+      username: 'dir',
+      name: 'Management Director',
+      email: 'dir@infocare.ae',
+      role: 'management',
+      branch: 'Dubai',
+      phone: '+971 50 999 0000',
+    ),
   ];
 
   final List<BranchModel> _mockBranches = [
@@ -109,17 +151,53 @@ class SettingsService {
       email: 'sharjah@infocare.ae',
       location: 'Sharjah, UAE',
       trNumber: '100293847500005',
-      address: 'Al Majaz 3, Corniche Road, Crystal Tower, Suite 501, Sharjah, UAE',
+      address:
+          'Al Majaz 3, Corniche Road, Crystal Tower, Suite 501, Sharjah, UAE',
       isActive: true,
     ),
   ];
 
   final List<ProductModel> _mockProducts = [
-    ProductModel(id: 'prod_cctv_4k', name: 'Hikvision 4K IP Dome Camera 4MP', sku: 'HIK-4K-DOME', category: 'CCTV', unitPrice: 450, costPrice: 280),
-    ProductModel(id: 'prod_nvr_64ch', name: 'Hikvision 64-Channel NVR recorder 4K', sku: 'HIK-NVR-64', category: 'CCTV', unitPrice: 8500, costPrice: 5800),
-    ProductModel(id: 'prod_wifi_ap', name: 'Aruba Wi-Fi 6 Enterprise Access Point', sku: 'ARUBA-AP6', category: 'Networking', unitPrice: 2800, costPrice: 1950),
-    ProductModel(id: 'prod_poe_switch', name: 'Cisco 48-Port Gigabit Managed PoE+ Switch', sku: 'CISCO-48POE', category: 'Networking', unitPrice: 15500, costPrice: 11000),
-    ProductModel(id: 'prod_pabx_system', name: 'Yeastar P560 IP PBX System 100 Ext', sku: 'YEASTAR-P560', category: 'Telecom', unitPrice: 6200, costPrice: 4100),
+    ProductModel(
+      id: 'prod_cctv_4k',
+      name: 'Hikvision 4K IP Dome Camera 4MP',
+      sku: 'HIK-4K-DOME',
+      category: 'CCTV',
+      unitPrice: 450,
+      costPrice: 280,
+    ),
+    ProductModel(
+      id: 'prod_nvr_64ch',
+      name: 'Hikvision 64-Channel NVR recorder 4K',
+      sku: 'HIK-NVR-64',
+      category: 'CCTV',
+      unitPrice: 8500,
+      costPrice: 5800,
+    ),
+    ProductModel(
+      id: 'prod_wifi_ap',
+      name: 'Aruba Wi-Fi 6 Enterprise Access Point',
+      sku: 'ARUBA-AP6',
+      category: 'Networking',
+      unitPrice: 2800,
+      costPrice: 1950,
+    ),
+    ProductModel(
+      id: 'prod_poe_switch',
+      name: 'Cisco 48-Port Gigabit Managed PoE+ Switch',
+      sku: 'CISCO-48POE',
+      category: 'Networking',
+      unitPrice: 15500,
+      costPrice: 11000,
+    ),
+    ProductModel(
+      id: 'prod_pabx_system',
+      name: 'Yeastar P560 IP PBX System 100 Ext',
+      sku: 'YEASTAR-P560',
+      category: 'Telecom',
+      unitPrice: 6200,
+      costPrice: 4100,
+    ),
   ];
 
   Future<ApiResponse<List<UserModel>>> getUsers() async {
@@ -129,7 +207,9 @@ class SettingsService {
     }
     return _apiService.get<List<UserModel>>(
       '/users',
-      fromJson: (json) => (json as List<dynamic>).map((e) => UserModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => UserModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -146,11 +226,15 @@ class SettingsService {
     }
     return _apiService.get<List<CompanyModel>>(
       ApiEndpoints.companies,
-      fromJson: (json) => (json as List<dynamic>).map((e) => CompanyModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => CompanyModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
-  Future<ApiResponse<CompanyModel>> createCompany(Map<String, dynamic> payload) async {
+  Future<ApiResponse<CompanyModel>> createCompany(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final c = CompanyModel.fromJson({
@@ -159,7 +243,11 @@ class SettingsService {
         'branch_count': 0,
       });
       _mockCompanies.insert(0, c);
-      return ApiResponse<CompanyModel>(success: true, message: 'Company created successfully', data: c);
+      return ApiResponse<CompanyModel>(
+        success: true,
+        message: 'Company created successfully',
+        data: c,
+      );
     }
     return _apiService.post<CompanyModel>(
       ApiEndpoints.companies,
@@ -168,7 +256,10 @@ class SettingsService {
     );
   }
 
-  Future<ApiResponse<CompanyModel>> updateCompany(String id, Map<String, dynamic> payload) async {
+  Future<ApiResponse<CompanyModel>> updateCompany(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final idx = _mockCompanies.indexWhere((c) => c.id == id);
@@ -180,7 +271,11 @@ class SettingsService {
           'id': id,
         });
         _mockCompanies[idx] = updated;
-        return ApiResponse<CompanyModel>(success: true, message: 'Company updated successfully', data: updated);
+        return ApiResponse<CompanyModel>(
+          success: true,
+          message: 'Company updated successfully',
+          data: updated,
+        );
       }
     }
     return _apiService.put<CompanyModel>(
@@ -194,7 +289,10 @@ class SettingsService {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 200));
       _mockCompanies.removeWhere((c) => c.id == id);
-      return ApiResponse<void>(success: true, message: 'Company deleted successfully');
+      return ApiResponse<void>(
+        success: true,
+        message: 'Company deleted successfully',
+      );
     }
     return _apiService.delete<void>(ApiEndpoints.companyDetail(id));
   }
@@ -207,11 +305,15 @@ class SettingsService {
     }
     return _apiService.get<List<BranchModel>>(
       ApiEndpoints.branches,
-      fromJson: (json) => (json as List<dynamic>).map((e) => BranchModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => BranchModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
-  Future<ApiResponse<BranchModel>> createBranch(Map<String, dynamic> payload) async {
+  Future<ApiResponse<BranchModel>> createBranch(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final companyId = payload['company_id'] as String? ?? 'cmp_01';
@@ -223,7 +325,11 @@ class SettingsService {
         'company_name': comp?.name ?? 'InfoCare Systems',
       });
       _mockBranches.insert(0, b);
-      return ApiResponse<BranchModel>(success: true, message: 'Branch created', data: b);
+      return ApiResponse<BranchModel>(
+        success: true,
+        message: 'Branch created',
+        data: b,
+      );
     }
     return _apiService.post<BranchModel>(
       ApiEndpoints.branches,
@@ -232,7 +338,10 @@ class SettingsService {
     );
   }
 
-  Future<ApiResponse<BranchModel>> updateBranch(String id, Map<String, dynamic> payload) async {
+  Future<ApiResponse<BranchModel>> updateBranch(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final idx = _mockBranches.indexWhere((b) => b.id == id);
@@ -248,7 +357,11 @@ class SettingsService {
           'company_name': comp?.name ?? old.companyName,
         });
         _mockBranches[idx] = updated;
-        return ApiResponse<BranchModel>(success: true, message: 'Branch updated', data: updated);
+        return ApiResponse<BranchModel>(
+          success: true,
+          message: 'Branch updated',
+          data: updated,
+        );
       }
     }
     return _apiService.put<BranchModel>(
@@ -267,14 +380,94 @@ class SettingsService {
     return _apiService.delete<void>(ApiEndpoints.branchDetail(id));
   }
 
+  // Industry Master
+  final List<IndustryModel> _mockIndustries = [];
+
+  Future<ApiResponse<List<IndustryModel>>> getIndustries() async {
+    if (AppConfig.enableMockData) {
+      return ApiResponse<List<IndustryModel>>(
+        success: true,
+        data: List.of(_mockIndustries),
+      );
+    }
+    return _apiService.get<List<IndustryModel>>(
+      ApiEndpoints.industries,
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => IndustryModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Future<ApiResponse<IndustryModel>> createIndustry(
+    Map<String, dynamic> payload,
+  ) async {
+    if (AppConfig.enableMockData) {
+      final i = IndustryModel.fromJson({
+        'id': 'ind_${DateTime.now().millisecondsSinceEpoch}',
+        ...payload,
+      });
+      _mockIndustries.add(i);
+      return ApiResponse<IndustryModel>(
+        success: true,
+        message: 'Industry created',
+        data: i,
+      );
+    }
+    return _apiService.post<IndustryModel>(
+      ApiEndpoints.industries,
+      data: payload,
+      fromJson: (json) => IndustryModel.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
+  Future<ApiResponse<IndustryModel>> updateIndustry(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    if (AppConfig.enableMockData) {
+      final idx = _mockIndustries.indexWhere((i) => i.id == id);
+      if (idx != -1) {
+        final updated = IndustryModel.fromJson({
+          ..._mockIndustries[idx].toJson(),
+          ...payload,
+          'id': id,
+        });
+        _mockIndustries[idx] = updated;
+        return ApiResponse<IndustryModel>(
+          success: true,
+          message: 'Industry updated',
+          data: updated,
+        );
+      }
+    }
+    return _apiService.put<IndustryModel>(
+      ApiEndpoints.industryDetail(id),
+      data: payload,
+      fromJson: (json) => IndustryModel.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
+  Future<ApiResponse<void>> deleteIndustry(String id) async {
+    if (AppConfig.enableMockData) {
+      _mockIndustries.removeWhere((i) => i.id == id);
+      return ApiResponse<void>(success: true, message: 'Industry deleted');
+    }
+    return _apiService.delete<void>(ApiEndpoints.industryDetail(id));
+  }
+
   Future<ApiResponse<List<ProductModel>>> getProducts() async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
-      return ApiResponse<List<ProductModel>>(success: true, data: _mockProducts);
+      return ApiResponse<List<ProductModel>>(
+        success: true,
+        data: _mockProducts,
+      );
     }
     return _apiService.get<List<ProductModel>>(
       ApiEndpoints.products,
-      fromJson: (json) => (json as List<dynamic>).map((e) => ProductModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => ProductModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -287,19 +480,16 @@ class SettingsService {
           ProductBundleModel(
             id: 'bndl_01',
             name: 'Standard 16-Camera IP CCTV Package',
-            description: '16 IP cameras + 16-ch NVR + 2TB Hard Disk + Installation',
-            items: [
-              ProductBundleItem(product: _mockProducts[0], quantity: 16),
-            ],
+            description:
+                '16 IP cameras + 16-ch NVR + 2TB Hard Disk + Installation',
+            items: [ProductBundleItem(product: _mockProducts[0], quantity: 16)],
             bundlePrice: 14500,
           ),
           ProductBundleModel(
             id: 'bndl_02',
             name: 'Small Office Wi-Fi & Telecom Bundle',
             description: '2 Aruba APs + Yeastar PBX + 5 IP Phones',
-            items: [
-              ProductBundleItem(product: _mockProducts[2], quantity: 2),
-            ],
+            items: [ProductBundleItem(product: _mockProducts[2], quantity: 2)],
             bundlePrice: 11800,
           ),
         ],
@@ -308,11 +498,15 @@ class SettingsService {
 
     return _apiService.get<List<ProductBundleModel>>(
       ApiEndpoints.productBundles,
-      fromJson: (json) => (json as List<dynamic>).map((e) => ProductBundleModel.fromJson(e as Map<String, dynamic>)).toList(),
+      fromJson: (json) => (json as List<dynamic>)
+          .map((e) => ProductBundleModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
-  Future<ApiResponse<ProductModel>> createProduct(Map<String, dynamic> payload) async {
+  Future<ApiResponse<ProductModel>> createProduct(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final p = ProductModel.fromJson({
@@ -324,7 +518,11 @@ class SettingsService {
         'cost_price': payload['cost_price'] ?? 0.0,
       });
       _mockProducts.insert(0, p);
-      return ApiResponse<ProductModel>(success: true, message: 'Product added', data: p);
+      return ApiResponse<ProductModel>(
+        success: true,
+        message: 'Product added',
+        data: p,
+      );
     }
 
     return _apiService.post<ProductModel>(
@@ -334,7 +532,9 @@ class SettingsService {
     );
   }
 
-  Future<ApiResponse<UserModel>> createUser(Map<String, dynamic> payload) async {
+  Future<ApiResponse<UserModel>> createUser(
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final u = UserModel.fromJson({
@@ -347,7 +547,11 @@ class SettingsService {
         'phone': payload['phone'] ?? '',
       });
       _mockUsers.insert(0, u);
-      return ApiResponse<UserModel>(success: true, message: 'User created', data: u);
+      return ApiResponse<UserModel>(
+        success: true,
+        message: 'User created',
+        data: u,
+      );
     }
 
     return _apiService.post<UserModel>(
@@ -357,7 +561,10 @@ class SettingsService {
     );
   }
 
-  Future<ApiResponse<UserModel>> updateUser(String id, Map<String, dynamic> payload) async {
+  Future<ApiResponse<UserModel>> updateUser(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
       final idx = _mockUsers.indexWhere((u) => u.id == id);
@@ -373,7 +580,11 @@ class SettingsService {
           phone: payload['phone'] ?? existing.phone,
         );
         _mockUsers[idx] = updated;
-        return ApiResponse<UserModel>(success: true, message: 'User updated', data: updated);
+        return ApiResponse<UserModel>(
+          success: true,
+          message: 'User updated',
+          data: updated,
+        );
       }
     }
 

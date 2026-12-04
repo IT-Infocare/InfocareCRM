@@ -9,7 +9,7 @@ class ProductController extends GetxController {
   final ProductService _productService = ProductService(Get.find<ApiService>());
 
   final RxBool isLoading = true.obs;
-  final RxList<ProductModel> products = RxList<ProductModel>(SettingsController.defaultProducts);
+  final RxList<ProductModel> products = <ProductModel>[].obs;
   final RxList<ProductBundleModel> productBundles = <ProductBundleModel>[].obs;
 
   final RxInt activeTabIndex = 0.obs;
@@ -27,14 +27,7 @@ class ProductController extends GetxController {
     try {
       final pRes = await _productService.getProducts();
       if (pRes.success && pRes.data != null) {
-        final serverList = pRes.data!;
-        final merged = <ProductModel>[...serverList];
-        for (final def in SettingsController.defaultProducts) {
-          if (!merged.any((p) => p.id == def.id || (p.sku.isNotEmpty && p.sku == def.sku))) {
-            merged.add(def);
-          }
-        }
-        products.assignAll(merged);
+        products.assignAll(pRes.data!);
       }
 
       final bRes = await _productService.getProductBundles();
@@ -42,7 +35,7 @@ class ProductController extends GetxController {
         productBundles.assignAll(bRes.data!);
       }
     } catch (_) {
-      // keep default/current products
+      // keep current products
     } finally {
       isLoading.value = false;
     }
@@ -63,8 +56,10 @@ class ProductController extends GetxController {
     final cat = selectedCategory.value;
 
     return products.where((p) {
-      final matchesCategory = cat == 'All' || (p.category?.toLowerCase() == cat.toLowerCase());
-      final matchesQuery = query.isEmpty ||
+      final matchesCategory =
+          cat == 'All' || (p.category?.toLowerCase() == cat.toLowerCase());
+      final matchesQuery =
+          query.isEmpty ||
           p.name.toLowerCase().contains(query) ||
           p.sku.toLowerCase().contains(query) ||
           (p.category?.toLowerCase().contains(query) ?? false);
@@ -106,7 +101,9 @@ class ProductController extends GetxController {
         products[idx] = res.data!;
       }
       if (Get.isRegistered<SettingsController>()) {
-        final sIdx = Get.find<SettingsController>().products.indexWhere((p) => p.id == id);
+        final sIdx = Get.find<SettingsController>().products.indexWhere(
+          (p) => p.id == id,
+        );
         if (sIdx != -1) {
           Get.find<SettingsController>().products[sIdx] = res.data!;
         }
@@ -153,7 +150,9 @@ class ProductController extends GetxController {
     if (res.success) {
       productBundles.removeWhere((b) => b.id == id);
       if (Get.isRegistered<SettingsController>()) {
-        Get.find<SettingsController>().productBundles.removeWhere((b) => b.id == id);
+        Get.find<SettingsController>().productBundles.removeWhere(
+          (b) => b.id == id,
+        );
       }
       Get.snackbar('Success', 'Product bundle removed');
       return true;

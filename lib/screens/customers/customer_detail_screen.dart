@@ -7,6 +7,7 @@ import '../../utils/currency_utils.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/app_sidebar.dart';
 import '../../widgets/loading_widget.dart';
+import 'forms/customer_form.dart';
 
 class CustomerDetailScreen extends StatefulWidget {
   const CustomerDetailScreen({super.key});
@@ -40,6 +41,19 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 AppHeader(
                   title: 'Customer Profile',
                   actions: [
+                    Obx(() {
+                      final cust = _controller.selectedCustomer.value;
+                      if (cust == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              Get.dialog(CustomerFormDialog(customer: cust)),
+                          icon: const Icon(Icons.edit, size: 16),
+                          label: const Text('Edit Customer'),
+                        ),
+                      );
+                    }),
                     OutlinedButton.icon(
                       onPressed: () => Get.back(),
                       icon: const Icon(Icons.arrow_back, size: 16),
@@ -49,8 +63,11 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 ),
                 Expanded(
                   child: Obx(() {
-                    if (_controller.isLoading.value || _controller.selectedCustomer.value == null) {
-                      return const LoadingWidget(message: 'Loading customer details...');
+                    if (_controller.isLoading.value ||
+                        _controller.selectedCustomer.value == null) {
+                      return const LoadingWidget(
+                        message: 'Loading customer details...',
+                      );
                     }
 
                     final c = _controller.selectedCustomer.value!;
@@ -73,29 +90,75 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                                   radius: 28,
                                   backgroundColor: AppTheme.primaryTeal,
                                   child: Text(
-                                    c.name.isNotEmpty ? c.name[0].toUpperCase() : 'C',
-                                    style: const TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.bold),
+                                    c.name.isNotEmpty
+                                        ? c.name[0].toUpperCase()
+                                        : 'C',
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 20),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(c.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                                      Text('${c.companyName ?? "Private Account"} • ${c.emirate ?? "Dubai, UAE"}', style: const TextStyle(color: AppTheme.textSecondary)),
+                                      Text(
+                                        c.name,
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${c.companyName ?? "Private Account"} • ${c.emirate ?? "Dubai, UAE"}',
+                                        style: const TextStyle(
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
                                       const SizedBox(height: 8),
-                                      Text('Email: ${c.email} | Phone: ${c.phone}'),
+                                      Text(
+                                        'Email: ${c.email} | Phone: ${c.phone}',
+                                      ),
+                                      if ((c.designation ?? '').isNotEmpty)
+                                        Text('Designation: ${c.designation}'),
+                                      if ((c.contactNumber2 ?? '').isNotEmpty)
+                                        Text('Contact 2: ${c.contactNumber2}'),
+                                      if ((c.contactName2 ?? '').isNotEmpty)
+                                        Text(
+                                          'Contact Name 2: ${c.contactName2}',
+                                        ),
+                                      if ((c.designation2 ?? '').isNotEmpty)
+                                        Text(
+                                          'Designation 2: ${c.designation2}',
+                                        ),
+                                      if ((c.mobileNumber2 ?? '').isNotEmpty)
+                                        Text('Mobile 2: ${c.mobileNumber2}'),
+                                      if ((c.remarks ?? '').isNotEmpty)
+                                        Text('Remarks: ${c.remarks}'),
                                     ],
                                   ),
                                 ),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    const Text('Lifetime Value', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                                    const Text(
+                                      'Lifetime Value',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textSecondary,
+                                      ),
+                                    ),
                                     Text(
                                       CurrencyUtils.format(c.totalRevenue),
-                                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.primaryTeal,
+                                      ),
                                     ),
                                   ],
                                 ),

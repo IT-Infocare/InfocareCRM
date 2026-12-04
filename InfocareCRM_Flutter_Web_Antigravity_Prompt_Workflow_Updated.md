@@ -1232,3 +1232,72 @@ Generate a Flutter Web project that includes:
 - Tests for core frontend behavior
 
 The result must be ready for backend API integration.
+
+
+---
+
+## 32. Change Log and Standing Rules (added 2026-11-06)
+
+Reference for future work. Frontend = this Flutter repo (`CRM`). API = `crm_api_server` (deployed on Render, talks to Supabase).
+
+### 32.1 Standing rules (apply to all future work)
+
+1. **The database is the only source of truth.** No hardcoded demo/seed data in the Flutter app (customers, products, etc.). Lists must show exactly what Supabase returns, including an empty list. The API only uses the in-memory `mockStore` when no Supabase client exists at all; never because a table is empty. (`ENABLE_MOCK_FALLBACK` is no longer used for lists.)
+2. **Updates must never return a misleading "X not found".** All PUT/PATCH routes use `src/utils/dbUpdate.js`:
+   - `updateRow()` retries after dropping columns/values the DB rejects (`PGRST204` unknown column, `22P02` bad uuid/enum, `23503` bad foreign key).
+   - 404 "not found" is returned only when the row truly does not exist; any other DB failure returns 500 with the real message and is logged.
+   - `insertRows()` does the same column-dropping retry for inserts.
+3. **Every schema change goes into both places:** Supabase (a SQL migration in `CRM Library/infocare-crm-db/supabase/migrations/`) and `supabase_schema.sql`, plus the Flutter model/form and the API route whitelist.
+4. Deploying Flutter: run `flutter build web --release` and upload the whole `build/web` folder; then hard-refresh (Cmd+Shift+R) because the browser may cache the old `main.dart.js`. A stale build was the reason demo customers and a missing Edit button were still visible after the code was fixed.
+5. After changing the API, redeploy to Render. After changing Flutter, rebuild the web app. SQL must be run manually in the Supabase SQL editor.
+6. Any entity with an "Add" form should also have an "Edit" mode.
+
+### 32.2 Changes made
+
+| # | Area | Change |
+|---|------|--------|
+| 1 | Users | "User not found" on edit fixed. Cause: update payload contained a column the table lacked; the old route ignored the DB error and fell back to the mock store. Now uses `updateRow()`. |
+| 2 | Users | Multi-branch assignment stored in `users.branches text[]` (API create/update/list read and write it; legacy rows fall back to the `branch` text). |
+| 3 | Customers | New columns: `designation`, `contact_number_2`, `designation_2`, `mobile_number_2`, `remarks` (SQL, `supabase_schema.sql`, API create, `CustomerModel`, form, detail view). |
+| 4 | Customers | Edit mode added: `CustomerFormDialog(customer:)`, "Edit Customer" button on the detail page, `CustomerController.updateCustomer`, `CustomerService.updateCustomer` (`PUT /customers/:id`). |
+| 5 | Customers | Removed 8 hardcoded demo customers from `CustomerController` (they reappeared after deletion in the DB). |
+| 6 | Leads | "Lead not found" on edit fixed (same root cause as users). Lead update and status PATCH use `updateRow()`. |
+| 7 | All edit routes | Tasks, quotations, deals (DB first, then lead-backed pipeline fallback), customers, users, leads now use the resilient update. Branches and companies already had retry logic. |
+| 8 | Lists | Customers, leads, visits and users no longer substitute demo data when the DB result is empty. |
+| 9 | Products | Products now read/write Supabase through `src/routes/products.js` (list, create, update, delete, bulk import). Duplicate SKU returns 409. Removed `SettingsController.defaultProducts` and the merge logic in `ProductController`. Product bundles have no table yet; the bundles endpoint returns an empty list when a DB is configured. |
+| 11 | Branding | Company logo `assets/images/infocare_logo.jpg` via `lib/widgets/app_logo.dart`: sidebar (on a white pill, since the logo has a white background), login screen, and dashboard header (`AppHeader(showLogo: true)`). |
+| 12 | Customers | Added `contact_name_2` (SQL, schema, API create, model, form, detail). |
+| 13 | Branding | Logo is now embedded as base64 (`lib/widgets/logo_data.dart`) instead of loaded from `assets/`, because the asset failed to load on cPanel. |
+| 14 | Leads | Lead edit hung (stuck spinner): `leads.js` used `updateRow` without importing it, so every save crashed. Fixed. Lesson: `node --check` does not catch missing imports; exercise each route. |
+| 15 | Lead email | AI assistant / Claude branding hidden for now (to be added later). The lead detail card is now "Send email" (To, Subject, Message, Approve & send). Sending is real: `POST /api/leads/:id/send-email` via SMTP; message is sent in the current user's name with Reply-To and CC set to the user's email. Previously the button only logged an activity and showed a fake "sent" message. Requires `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` on the API host; without them the API returns a clear error. |
+| 10 | Tests | Tests no longer rely on demo data; they seed their own customers/products. |
+
+### 32.3 SQL to run in Supabase
+
+```sql
+-- Users
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS branches text[];
+
+-- Customers
+ALTER TABLE public.customers
+  ADD COLUMN IF NOT EXISTS designation      TEXT,
+  ADD COLUMN IF NOT EXISTS contact_number_2 TEXT,
+  ADD COLUMN IF NOT EXISTS contact_name_2   TEXT,
+  ADD COLUMN IF NOT EXISTS designation_2    TEXT,
+  ADD COLUMN IF NOT EXISTS mobile_number_2  TEXT,
+  ADD COLUMN IF NOT EXISTS remarks          TEXT;
+
+-- Products (optional: lets description and active flag be saved; the API
+-- silently skips them if these columns are absent)
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS description TEXT,
+  ADD COLUMN IF NOT EXISTS is_active   BOOLEAN DEFAULT TRUE;
+
+NOTIFY pgrst, 'reload schema';
+```
+
+### 32.4 Known gaps / open items
+
+- Product bundles are not persisted (no table or routes yet).
+- The API update routes were checked by code review and a fake-client test only; verify each edit form end to end against Supabase after deployment.
+- Row-level security is disabled in `supabase_schema.sql`; revisit before wider rollout.
