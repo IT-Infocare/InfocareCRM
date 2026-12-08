@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'logo_data.dart';
 
 /// Infocare company logo, embedded in the app (see logo_data.dart).

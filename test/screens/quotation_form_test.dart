@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:infocare_crm/controllers/customer_controller.dart';
@@ -14,8 +14,20 @@ void main() {
     Get.reset();
     Get.put(ApiService());
     Get.put(CustomerController()).allCustomers.assignAll([
-      CustomerModel(id: 'c1', name: 'Ahmed Al Mansoori', email: 'a@x.ae', phone: '1', branch: 'Dubai'),
-      CustomerModel(id: 'c2', name: 'John Smith', email: 'j@x.ae', phone: '2', branch: 'RAK'),
+      CustomerModel(
+        id: 'c1',
+        name: 'Ahmed Al Mansoori',
+        email: 'a@x.ae',
+        phone: '1',
+        branch: 'Dubai',
+      ),
+      CustomerModel(
+        id: 'c2',
+        name: 'John Smith',
+        email: 'j@x.ae',
+        phone: '2',
+        branch: 'RAK',
+      ),
     ]);
     Get.put(QuotationController());
   });
@@ -24,30 +36,29 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('QuotationFormDialog renders customer dropdown and lists all customers', (tester) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'QuotationFormDialog renders customer dropdown and lists all customers',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const GetMaterialApp(
-        home: Scaffold(
-          body: QuotationFormDialog(),
-        ),
-      ),
-    );
+      await tester.pumpWidget(
+        const GetMaterialApp(home: Scaffold(body: QuotationFormDialog())),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify dialog title
-    expect(find.text('Create New Quotation / BOQ'), findsOneWidget);
+      // Verify dialog title
+      expect(find.text('Create New Quotation / BOQ'), findsOneWidget);
 
-    // Verify customer dropdown is rendered and populated
-    expect(find.text('Select Customer *'), findsOneWidget);
-    expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+      // Verify customer dropdown is rendered and populated
+      expect(find.text('Select Customer *'), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
 
-    // Verify customer item is visible
-    expect(find.textContaining('Ahmed Al Mansoori'), findsWidgets);
-  });
+      // Verify customer item is visible
+      expect(find.textContaining('Ahmed Al Mansoori'), findsWidgets);
+    },
+  );
 }

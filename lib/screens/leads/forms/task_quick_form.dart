@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/task_controller.dart';
@@ -141,7 +141,7 @@ class _TaskQuickFormDialogState extends State<TaskQuickFormDialog> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                value: _priority,
+                initialValue: _priority,
                 items: ['low', 'medium', 'high', 'urgent'].map((p) {
                   return DropdownMenuItem(
                     value: p,

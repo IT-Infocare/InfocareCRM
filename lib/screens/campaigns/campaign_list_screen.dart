@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -27,7 +27,10 @@ class CampaignListScreen extends StatelessWidget {
                   title: 'Campaign & Source Attribution',
                   actions: [
                     ElevatedButton.icon(
-                      onPressed: () => Get.snackbar('New Campaign', 'Opening campaign creator'),
+                      onPressed: () => Get.snackbar(
+                        'New Campaign',
+                        'Opening campaign creator',
+                      ),
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('New Campaign'),
                     ),
@@ -45,23 +48,43 @@ class CampaignListScreen extends StatelessWidget {
                               return DataRow(
                                 cells: [
                                   DataCell(
-                                    Text(cmp.name, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                                    Text(
+                                      cmp.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                    ),
                                   ),
                                   DataCell(SourceBadge(source: cmp.channel)),
-                                  DataCell(Text(CurrencyUtils.format(cmp.budget))),
+                                  DataCell(
+                                    Text(CurrencyUtils.format(cmp.budget)),
+                                  ),
                                   DataCell(Text('${cmp.leadCount} leads')),
                                   DataCell(Text('${cmp.conversionRate}%')),
                                   DataCell(
                                     Text(
-                                      CurrencyUtils.format(cmp.revenueGenerated),
-                                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
+                                      CurrencyUtils.format(
+                                        cmp.revenueGenerated,
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.primaryTeal,
+                                      ),
                                     ),
                                   ),
                                   DataCell(
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: cmp.isActive ? AppTheme.success.withValues(alpha: 0.1) : AppTheme.background,
+                                        color: cmp.isActive
+                                            ? AppTheme.success.withValues(
+                                                alpha: 0.1,
+                                              )
+                                            : AppTheme.background,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
@@ -69,7 +92,9 @@ class CampaignListScreen extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
-                                          color: cmp.isActive ? AppTheme.success : AppTheme.textMuted,
+                                          color: cmp.isActive
+                                              ? AppTheme.success
+                                              : AppTheme.textMuted,
                                         ),
                                       ),
                                     ),

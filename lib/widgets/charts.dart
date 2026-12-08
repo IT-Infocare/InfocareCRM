@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../config/app_theme.dart';
 
 const List<Color> chartPalette = [
@@ -100,8 +100,9 @@ class HBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (data.isEmpty || data.values.every((v) => v == 0))
+    if (data.isEmpty || data.values.every((v) => v == 0)) {
       return const NoDataText();
+    }
     final maxV = data.values.fold<double>(0, math.max);
     var i = 0;
     return Column(
@@ -163,8 +164,9 @@ class ColumnChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (data.isEmpty || data.every((e) => e.value == 0))
+    if (data.isEmpty || data.every((e) => e.value == 0)) {
       return const NoDataText();
+    }
     final maxV = data.map((e) => e.value).fold<double>(0, math.max);
     const barArea = 130.0;
     return SizedBox(

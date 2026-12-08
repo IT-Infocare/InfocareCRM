@@ -53,8 +53,9 @@ class CustomerModel {
       if (val == null) return 0;
       if (val is int) return val;
       if (val is num) return val.toInt();
-      if (val is String)
+      if (val is String) {
         return int.tryParse(val) ?? (double.tryParse(val)?.toInt() ?? 0);
+      }
       return 0;
     }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -23,7 +23,8 @@ class ProductsScreen extends StatefulWidget {
   State<ProductsScreen> createState() => _ProductsScreenState();
 }
 
-class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProviderStateMixin {
+class _ProductsScreenState extends State<ProductsScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   final ProductController _controller = Get.put(ProductController());
 
@@ -72,7 +73,8 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                             backgroundColor: AppTheme.primaryTeal,
                             foregroundColor: Colors.white,
                           ),
-                          onPressed: () => Get.dialog(const ProductFormDialog()),
+                          onPressed: () =>
+                              Get.dialog(const ProductFormDialog()),
                           icon: const Icon(Icons.add_shopping_cart, size: 18),
                           label: const Text('Add Product'),
                         ),
@@ -82,7 +84,8 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                             backgroundColor: AppTheme.primaryTeal,
                             foregroundColor: Colors.white,
                           ),
-                          onPressed: () => Get.dialog(const ProductBundleFormDialog()),
+                          onPressed: () =>
+                              Get.dialog(const ProductBundleFormDialog()),
                           icon: const Icon(Icons.category, size: 18),
                           label: const Text('Add Bundle'),
                         ),
@@ -116,7 +119,9 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                 Expanded(
                   child: Obx(() {
                     if (_controller.isLoading.value) {
-                      return const LoadingWidget(message: 'Loading product inventory...');
+                      return const LoadingWidget(
+                        message: 'Loading product inventory...',
+                      );
                     }
 
                     return TabBarView(
@@ -168,8 +173,15 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _controller.selectedCategory.value,
-                    icon: const Icon(Icons.filter_list, size: 16, color: AppTheme.textSecondary),
-                    style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                    icon: const Icon(
+                      Icons.filter_list,
+                      size: 16,
+                      color: AppTheme.textSecondary,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.textPrimary,
+                    ),
                     items: categories.map((cat) {
                       return DropdownMenuItem<String>(
                         value: cat,
@@ -186,7 +198,10 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.primaryTeal.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
@@ -227,19 +242,31 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryTeal.withValues(alpha: 0.1),
+                              color: AppTheme.primaryTeal.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Icon(Icons.inventory_2, size: 16, color: AppTheme.primaryTeal),
+                            child: const Icon(
+                              Icons.inventory_2,
+                              size: 16,
+                              color: AppTheme.primaryTeal,
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          Text(p.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            p.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                     ),
                     DataCell(
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(4),
@@ -258,7 +285,10 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                     ),
                     DataCell(
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.primaryTeal.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
@@ -273,24 +303,40 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                         ),
                       ),
                     ),
-                    DataCell(Text(CurrencyUtils.format(p.unitPrice), style: const TextStyle(fontWeight: FontWeight.w600))),
+                    DataCell(
+                      Text(
+                        CurrencyUtils.format(p.unitPrice),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
                     if (canSeeCost)
-                      DataCell(Text(
-                        CurrencyUtils.format(p.costPrice ?? 0),
-                        style: const TextStyle(color: AppTheme.textSecondary),
-                      )),
+                      DataCell(
+                        Text(
+                          CurrencyUtils.format(p.costPrice ?? 0),
+                          style: const TextStyle(color: AppTheme.textSecondary),
+                        ),
+                      ),
                     if (canEdit)
                       DataCell(
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.edit_outlined, size: 18, color: AppTheme.primaryTeal),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: AppTheme.primaryTeal,
+                              ),
                               tooltip: 'Edit Product',
-                              onPressed: () => Get.dialog(ProductFormDialog(product: p)),
+                              onPressed: () =>
+                                  Get.dialog(ProductFormDialog(product: p)),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                size: 18,
+                                color: Colors.red,
+                              ),
                               tooltip: 'Delete Product',
                               onPressed: () => _confirmDeleteProduct(p),
                             ),
@@ -324,7 +370,10 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.primaryTeal.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
@@ -364,13 +413,22 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryTeal.withValues(alpha: 0.1),
+                              color: AppTheme.primaryTeal.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Icon(Icons.category, size: 16, color: AppTheme.primaryTeal),
+                            child: const Icon(
+                              Icons.category,
+                              size: 16,
+                              color: AppTheme.primaryTeal,
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          Text(b.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            b.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                     ),
@@ -381,17 +439,22 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                           b.description ?? '-',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
                       ),
                     ),
-                    DataCell(
-                      _buildBundleItemsCell(b),
-                    ),
+                    DataCell(_buildBundleItemsCell(b)),
                     DataCell(
                       Text(
                         CurrencyUtils.format(b.bundlePrice),
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryTeal,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                     if (canEdit)
@@ -400,12 +463,20 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.info_outline, size: 18, color: AppTheme.primaryTeal),
+                              icon: const Icon(
+                                Icons.info_outline,
+                                size: 18,
+                                color: AppTheme.primaryTeal,
+                              ),
                               tooltip: 'View Package Details',
                               onPressed: () => _showBundleDetailsDialog(b),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                size: 18,
+                                color: Colors.red,
+                              ),
                               tooltip: 'Delete Bundle',
                               onPressed: () => _confirmDeleteBundle(b),
                             ),
@@ -445,7 +516,11 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
             const SizedBox(width: 6),
             Text(
               '${bundle.items.length} products ($totalQty items)',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
             ),
           ],
         ),
@@ -469,21 +544,40 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                   Expanded(
                     child: Text(
                       bundle.name,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Get.back()),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Get.back(),
+                  ),
                 ],
               ),
-              if (bundle.description != null && bundle.description!.isNotEmpty) ...[
+              if (bundle.description != null &&
+                  bundle.description!.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(bundle.description!, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                Text(
+                  bundle.description!,
+                  style: const TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
               ],
               const Divider(height: 24),
-              const Text('Included Products & Components:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              const Text(
+                'Included Products & Components:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
               const SizedBox(height: 12),
               if (bundle.items.isEmpty)
-                const Text('No itemized products included.', style: TextStyle(color: AppTheme.textMuted))
+                const Text(
+                  'No itemized products included.',
+                  style: TextStyle(color: AppTheme.textMuted),
+                )
               else
                 ...bundle.items.map((item) {
                   return Padding(
@@ -498,8 +592,13 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
                           ),
                         ),
                         Text(
-                          CurrencyUtils.format(item.product.unitPrice * item.quantity),
-                          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                          CurrencyUtils.format(
+                            item.product.unitPrice * item.quantity,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -509,10 +608,17 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Bundle Package Price:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Bundle Package Price:',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
                   Text(
                     CurrencyUtils.format(bundle.bundlePrice),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.primaryTeal),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppTheme.primaryTeal,
+                    ),
                   ),
                 ],
               ),
@@ -535,11 +641,16 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
     Get.dialog(
       AlertDialog(
         title: const Text('Confirm Product Deletion'),
-        content: Text('Are you sure you want to delete "${product.name}" (${product.sku}) from the catalog?'),
+        content: Text(
+          'Are you sure you want to delete "${product.name}" (${product.sku}) from the catalog?',
+        ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => _controller.deleteProduct(product.id),
             child: const Text('Delete'),
           ),
@@ -552,11 +663,16 @@ class _ProductsScreenState extends State<ProductsScreen> with SingleTickerProvid
     Get.dialog(
       AlertDialog(
         title: const Text('Confirm Bundle Deletion'),
-        content: Text('Are you sure you want to remove the bundle "${bundle.name}"?'),
+        content: Text(
+          'Are you sure you want to remove the bundle "${bundle.name}"?',
+        ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => _controller.deleteBundle(bundle.id),
             child: const Text('Delete'),
           ),

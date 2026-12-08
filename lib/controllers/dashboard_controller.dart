@@ -49,8 +49,9 @@ class DashboardController extends GetxController {
       ever(AuthController.to.selectedBranch, (_) => loadDashboardData());
       ever(AuthController.to.branches, (_) {
         if (AuthController.to.selectedBranch.value ==
-            AuthController.allMyBranches)
+            AuthController.allMyBranches) {
           loadDashboardData();
+        }
       });
     }
   }
@@ -121,20 +122,24 @@ class DashboardController extends GetxController {
       ]);
 
       final summaryRes = results[0] as ApiResponse<DashboardSummaryData>;
-      if (summaryRes.success && summaryRes.data != null)
+      if (summaryRes.success && summaryRes.data != null) {
         summary.value = summaryRes.data;
+      }
 
       final sourceRes = results[1] as ApiResponse<Map<String, int>>;
-      if (sourceRes.success && sourceRes.data != null)
+      if (sourceRes.success && sourceRes.data != null) {
         leadsBySource.assignAll(sourceRes.data!);
+      }
 
       final followUpsRes = results[2] as ApiResponse<List<TaskModel>>;
-      if (followUpsRes.success && followUpsRes.data != null)
+      if (followUpsRes.success && followUpsRes.data != null) {
         todayFollowUps.assignAll(followUpsRes.data!);
+      }
 
       final briefingRes = results[3] as ApiResponse<String>;
-      if (briefingRes.success && briefingRes.data != null)
+      if (briefingRes.success && briefingRes.data != null) {
         morningBriefing.value = briefingRes.data!;
+      }
     } catch (e) {
       errorMessage.value = 'Failed to load dashboard data: $e';
     } finally {

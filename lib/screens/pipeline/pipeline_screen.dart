@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -31,7 +31,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
     _controller.fetchPipelineDeals();
   }
 
-  void _handleStageMove(BuildContext context, DealModel deal, String newStage) async {
+  void _handleStageMove(
+    BuildContext context,
+    DealModel deal,
+    String newStage,
+  ) async {
     final controller = _controller;
     if (newStage == 'lost') {
       final reasonController = TextEditingController();
@@ -43,16 +47,24 @@ class _PipelineScreenState extends State<PipelineScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Please specify the reason why this deal was marked as Lost:'),
+              const Text(
+                'Please specify the reason why this deal was marked as Lost:',
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: reasonController,
-                decoration: const InputDecoration(hintText: 'e.g. Price higher than competitor, Project cancelled...'),
+                decoration: const InputDecoration(
+                  hintText:
+                      'e.g. Price higher than competitor, Project cancelled...',
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
               onPressed: () => Navigator.pop(ctx, true),
@@ -63,13 +75,18 @@ class _PipelineScreenState extends State<PipelineScreen> {
       );
 
       if (confirm == true && reasonController.text.trim().isNotEmpty) {
-        controller.moveDealStage(deal.id, 'lost', lostReason: reasonController.text.trim());
+        controller.moveDealStage(
+          deal.id,
+          'lost',
+          lostReason: reasonController.text.trim(),
+        );
       }
     } else if (newStage == 'won') {
       final confirm = await Get.dialog<bool>(
         ConfirmationDialog(
           title: 'Confirm Won Deal',
-          message: 'Are you sure you want to mark ${deal.customerName} as WON? This will trigger quotation finalization.',
+          message:
+              'Are you sure you want to mark ${deal.customerName} as WON? This will trigger quotation finalization.',
           confirmLabel: 'Mark Won',
           confirmColor: AppTheme.success,
         ),
@@ -97,7 +114,9 @@ class _PipelineScreenState extends State<PipelineScreen> {
                 Expanded(
                   child: Obx(() {
                     if (controller.isLoading.value) {
-                      return const LoadingWidget(message: 'Loading deal pipeline...');
+                      return const LoadingWidget(
+                        message: 'Loading deal pipeline...',
+                      );
                     }
 
                     return Container(
@@ -105,8 +124,12 @@ class _PipelineScreenState extends State<PipelineScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: controller.stages.map((stageKey) {
-                          final stageDeals = controller.getDealsForStage(stageKey);
-                          final stageTotal = controller.getStageTotalValue(stageKey);
+                          final stageDeals = controller.getDealsForStage(
+                            stageKey,
+                          );
+                          final stageTotal = controller.getStageTotalValue(
+                            stageKey,
+                          );
                           final stageColor = LeadStageUtils.getColor(stageKey);
 
                           return Expanded(
@@ -124,14 +147,23 @@ class _PipelineScreenState extends State<PipelineScreen> {
                                     padding: const EdgeInsets.all(14),
                                     decoration: BoxDecoration(
                                       color: AppTheme.surface,
-                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                                      border: Border(bottom: BorderSide(color: stageColor, width: 3)),
+                                      borderRadius: const BorderRadius.vertical(
+                                        top: Radius.circular(12),
+                                      ),
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: stageColor,
+                                          width: 3,
+                                        ),
+                                      ),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               LeadStageUtils.getLabel(stageKey),
@@ -143,20 +175,37 @@ class _PipelineScreenState extends State<PipelineScreen> {
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
-                                              CurrencyUtils.formatCompact(stageTotal),
-                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                                              CurrencyUtils.formatCompact(
+                                                stageTotal,
+                                              ),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppTheme.textPrimary,
+                                              ),
                                             ),
                                           ],
                                         ),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: stageColor.withValues(alpha: 0.15),
-                                            borderRadius: BorderRadius.circular(12),
+                                            color: stageColor.withValues(
+                                              alpha: 0.15,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: Text(
                                             '${stageDeals.length}',
-                                            style: TextStyle(color: stageColor, fontWeight: FontWeight.bold, fontSize: 12),
+                                            style: TextStyle(
+                                              color: stageColor,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -166,36 +215,58 @@ class _PipelineScreenState extends State<PipelineScreen> {
                                   // Drag & Drop / Cards List
                                   Expanded(
                                     child: DragTarget<DealModel>(
-                                      onWillAcceptWithDetails: (details) => details.data.stage != stageKey,
+                                      onWillAcceptWithDetails: (details) =>
+                                          details.data.stage != stageKey,
                                       onAcceptWithDetails: (details) {
-                                        _handleStageMove(context, details.data, stageKey);
-                                      },
-                                      builder: (context, candidateData, rejectedData) {
-                                        return ListView.builder(
-                                          padding: const EdgeInsets.all(12),
-                                          itemCount: stageDeals.length,
-                                          itemBuilder: (context, index) {
-                                            final deal = stageDeals[index];
-
-                                            return Draggable<DealModel>(
-                                              data: deal,
-                                              feedback: Material(
-                                                elevation: 8,
-                                                borderRadius: BorderRadius.circular(12),
-                                                child: SizedBox(
-                                                  width: 260,
-                                                  child: _buildDealCard(deal, context),
-                                                ),
-                                              ),
-                                              childWhenDragging: Opacity(
-                                                opacity: 0.3,
-                                                child: _buildDealCard(deal, context),
-                                              ),
-                                              child: _buildDealCard(deal, context),
-                                            );
-                                          },
+                                        _handleStageMove(
+                                          context,
+                                          details.data,
+                                          stageKey,
                                         );
                                       },
+                                      builder:
+                                          (
+                                            context,
+                                            candidateData,
+                                            rejectedData,
+                                          ) {
+                                            return ListView.builder(
+                                              padding: const EdgeInsets.all(12),
+                                              itemCount: stageDeals.length,
+                                              itemBuilder: (context, index) {
+                                                final deal = stageDeals[index];
+
+                                                return Draggable<DealModel>(
+                                                  data: deal,
+                                                  feedback: Material(
+                                                    elevation: 8,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
+                                                    child: SizedBox(
+                                                      width: 260,
+                                                      child: _buildDealCard(
+                                                        deal,
+                                                        context,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  childWhenDragging: Opacity(
+                                                    opacity: 0.3,
+                                                    child: _buildDealCard(
+                                                      deal,
+                                                      context,
+                                                    ),
+                                                  ),
+                                                  child: _buildDealCard(
+                                                    deal,
+                                                    context,
+                                                  ),
+                                                );
+                                              },
+                                            );
+                                          },
                                     ),
                                   ),
                                 ],
@@ -243,7 +314,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
               Expanded(
                 child: Text(
                   deal.customerName,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.textPrimary),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppTheme.textPrimary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -256,7 +331,10 @@ class _PipelineScreenState extends State<PipelineScreen> {
             const SizedBox(height: 2),
             Text(
               deal.companyName!,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -275,7 +353,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
               Flexible(
                 child: Text(
                   CurrencyUtils.format(deal.estimatedValue),
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryTeal,
+                    fontSize: 13,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -285,12 +367,21 @@ class _PipelineScreenState extends State<PipelineScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.person_outline, size: 14, color: AppTheme.textMuted),
+                    const Icon(
+                      Icons.person_outline,
+                      size: 14,
+                      color: AppTheme.textMuted,
+                    ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        deal.ownerName.trim().isNotEmpty ? deal.ownerName.trim().split(' ')[0] : 'Unassigned',
-                        style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                        deal.ownerName.trim().isNotEmpty
+                            ? deal.ownerName.trim().split(' ')[0]
+                            : 'Unassigned',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.textSecondary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -309,17 +400,29 @@ class _PipelineScreenState extends State<PipelineScreen> {
                 style: TextStyle(
                   fontSize: 11,
                   color: deal.isStalled ? AppTheme.danger : AppTheme.textMuted,
-                  fontWeight: deal.isStalled ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: deal.isStalled
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
               if (deal.isStalled)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.danger.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text('STALLED', style: TextStyle(fontSize: 9, color: AppTheme.danger, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'STALLED',
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: AppTheme.danger,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
             ],
           ),

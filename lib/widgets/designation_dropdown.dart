@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../models/designation_model.dart';
@@ -30,7 +30,7 @@ class DesignationDropdown extends StatelessWidget {
       // Keep legacy free-text values selectable.
       if (current.isNotEmpty && !names.contains(current)) names.add(current);
       final dropdown = DropdownButtonFormField<String?>(
-        value: current.isEmpty ? null : current,
+        initialValue: current.isEmpty ? null : current,
         isExpanded: true,
         decoration: const InputDecoration(hintText: 'Select designation'),
         items: [

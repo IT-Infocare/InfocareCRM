@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../controllers/product_controller.dart';
 import '../../../controllers/settings_controller.dart';
@@ -29,12 +29,16 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.product?.name ?? '');
     _skuController = TextEditingController(text: widget.product?.sku ?? '');
-    _categoryController = TextEditingController(text: widget.product?.category ?? 'CCTV');
+    _categoryController = TextEditingController(
+      text: widget.product?.category ?? 'CCTV',
+    );
     _unitPriceController = TextEditingController(
       text: widget.product != null ? widget.product!.unitPrice.toString() : '',
     );
     _costPriceController = TextEditingController(
-      text: widget.product?.costPrice != null ? widget.product!.costPrice.toString() : '',
+      text: widget.product?.costPrice != null
+          ? widget.product!.costPrice.toString()
+          : '',
     );
   }
 
@@ -60,7 +64,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
       if (isEditing) {
         if (Get.isRegistered<ProductController>()) {
-          Get.find<ProductController>().updateProduct(widget.product!.id, payload);
+          Get.find<ProductController>().updateProduct(
+            widget.product!.id,
+            payload,
+          );
         } else if (Get.isRegistered<SettingsController>()) {
           // If called from settings
           Get.back();
@@ -93,17 +100,27 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 children: [
                   Text(
                     isEditing ? 'Edit Catalog Product' : 'Add Catalog Product',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Get.back()),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Get.back(),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Product Name *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              const Text(
+                'Product Name *',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _nameController,
-                validator: (v) => Validators.required(v, message: 'Name required'),
+                validator: (v) =>
+                    Validators.required(v, message: 'Name required'),
               ),
               const SizedBox(height: 16),
               Row(
@@ -112,11 +129,18 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('SKU Code *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Text(
+                          'SKU Code *',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _skuController,
-                          validator: (v) => Validators.required(v, message: 'SKU required'),
+                          validator: (v) =>
+                              Validators.required(v, message: 'SKU required'),
                         ),
                       ],
                     ),
@@ -126,7 +150,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Category', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Text(
+                          'Category',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(controller: _categoryController),
                       ],
@@ -141,7 +171,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Selling Unit Price (AED) *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Text(
+                          'Selling Unit Price (AED) *',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _unitPriceController,
@@ -156,7 +192,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Cost Price (Restricted Admin)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const Text(
+                          'Cost Price (Restricted Admin)',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _costPriceController,
@@ -172,7 +214,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+                  OutlinedButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('Cancel'),
+                  ),
                   const SizedBox(width: 12),
                   ElevatedButton(
                     onPressed: _submit,

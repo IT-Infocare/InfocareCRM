@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_theme.dart';
 import '../../../controllers/customer_controller.dart';
@@ -15,7 +15,8 @@ class QuotationFormDialog extends StatefulWidget {
 class _QuotationFormDialogState extends State<QuotationFormDialog> {
   final _formKey = GlobalKey<FormState>();
   final _termsController = TextEditingController(
-    text: '50% advance, 50% upon installation completion. 1 year warranty included.',
+    text:
+        '50% advance, 50% upon installation completion. 1 year warranty included.',
   );
   String? _selectedCustomerId;
   DateTime _validUntil = DateTime.now().add(const Duration(days: 14));
@@ -25,7 +26,9 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
     super.initState();
     final custCtrl = Get.put(CustomerController());
     custCtrl.fetchAllCustomers();
-    final list = custCtrl.allCustomers.isNotEmpty ? custCtrl.allCustomers : custCtrl.customers;
+    final list = custCtrl.allCustomers.isNotEmpty
+        ? custCtrl.allCustomers
+        : custCtrl.customers;
     if (list.isNotEmpty) {
       _selectedCustomerId = list.first.id;
     }
@@ -40,7 +43,9 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
   void _submit() {
     if (_formKey.currentState!.validate() && _selectedCustomerId != null) {
       final custCtrl = Get.find<CustomerController>();
-      final list = custCtrl.allCustomers.isNotEmpty ? custCtrl.allCustomers : custCtrl.customers;
+      final list = custCtrl.allCustomers.isNotEmpty
+          ? custCtrl.allCustomers
+          : custCtrl.customers;
       final cust = list.firstWhereOrNull((c) => c.id == _selectedCustomerId);
       final payload = {
         'customer_id': _selectedCustomerId,
@@ -84,13 +89,21 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                               color: AppTheme.accentTealBg,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(Icons.request_quote_rounded, color: AppTheme.primaryTeal, size: 22),
+                            child: const Icon(
+                              Icons.request_quote_rounded,
+                              color: AppTheme.primaryTeal,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           const Expanded(
                             child: Text(
                               'Create New Quotation / BOQ',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.textPrimary,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -98,7 +111,11 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 20, color: AppTheme.textSecondary),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: AppTheme.textSecondary,
+                      ),
                       onPressed: () => Get.back(),
                     ),
                   ],
@@ -106,7 +123,14 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                 const SizedBox(height: 20),
 
                 // Customer selection
-                const Text('Select Customer *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.textPrimary)),
+                const Text(
+                  'Select Customer *',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Obx(() {
                   final custList = custCtrl.allCustomers.isNotEmpty
@@ -115,57 +139,103 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
 
                   if (custList.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: AppTheme.border),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Row(
                         children: [
-                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
                           SizedBox(width: 12),
-                          Text('Loading customers...', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                          Text(
+                            'Loading customers...',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     );
                   }
 
-                  final effectiveId = (custList.any((c) => c.id == _selectedCustomerId))
+                  final effectiveId =
+                      (custList.any((c) => c.id == _selectedCustomerId))
                       ? _selectedCustomerId
                       : custList.first.id;
 
                   if (_selectedCustomerId != effectiveId) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) setState(() => _selectedCustomerId = effectiveId);
+                      if (mounted) {
+                        setState(() => _selectedCustomerId = effectiveId);
+                      }
                     });
                   }
 
                   return DropdownButtonFormField<String>(
                     isExpanded: true,
-                    value: effectiveId,
+                    initialValue: effectiveId,
                     validator: (v) => v == null ? 'Customer is required' : null,
                     decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.primaryTeal, width: 1.5)),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppTheme.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppTheme.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(
+                          color: AppTheme.primaryTeal,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                     items: custList.map((c) {
-                      final company = (c.companyName != null && c.companyName!.trim().isNotEmpty) ? ' · ${c.companyName!.trim()}' : '';
+                      final company =
+                          (c.companyName != null &&
+                              c.companyName!.trim().isNotEmpty)
+                          ? ' · ${c.companyName!.trim()}'
+                          : '';
                       return DropdownMenuItem<String>(
                         value: c.id,
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppTheme.accentTealBg,
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: AppTheme.primaryTeal.withValues(alpha: 0.2)),
+                                border: Border.all(
+                                  color: AppTheme.primaryTeal.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                ),
                               ),
                               child: Text(
                                 c.branch.isNotEmpty ? c.branch : 'Dubai',
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryTeal,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -173,7 +243,10 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                               child: Text(
                                 '${c.name}$company',
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
@@ -190,18 +263,41 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                 const SizedBox(height: 16),
 
                 // Terms
-                const Text('Payment & Warranty Terms', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.textPrimary)),
+                const Text(
+                  'Payment & Warranty Terms',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _termsController,
                   maxLines: 3,
-                  validator: (v) => Validators.required(v, message: 'Terms required'),
+                  validator: (v) =>
+                      Validators.required(v, message: 'Terms required'),
                   decoration: InputDecoration(
                     hintText: 'Enter quotation payment terms...',
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.primaryTeal, width: 1.5)),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppTheme.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppTheme.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(
+                        color: AppTheme.primaryTeal,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -210,25 +306,48 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Valid Until Date', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.textPrimary)),
+                    const Text(
+                      'Valid Until Date',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
                     OutlinedButton.icon(
                       onPressed: () async {
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: _validUntil,
                           firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 180)),
+                          lastDate: DateTime.now().add(
+                            const Duration(days: 180),
+                          ),
                         );
-                        if (picked != null) setState(() => _validUntil = picked);
+                        if (picked != null) {
+                          setState(() => _validUntil = picked);
+                        }
                       },
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                      icon: const Icon(Icons.calendar_today, size: 16, color: AppTheme.primaryTeal),
+                      icon: const Icon(
+                        Icons.calendar_today,
+                        size: 16,
+                        color: AppTheme.primaryTeal,
+                      ),
                       label: Text(
                         '${_validUntil.day.toString().padLeft(2, '0')}/${_validUntil.month.toString().padLeft(2, '0')}/${_validUntil.year}',
-                        style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -242,8 +361,13 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                     OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       child: const Text('Cancel'),
                     ),
@@ -253,11 +377,19 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryTeal,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       icon: const Icon(Icons.add_circle_outline, size: 18),
-                      label: const Text('Create Draft Quote', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Create Draft Quote',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),

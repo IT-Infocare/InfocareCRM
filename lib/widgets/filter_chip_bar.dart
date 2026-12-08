@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../config/app_theme.dart';
 
 class FilterChipBar extends StatelessWidget {
@@ -33,7 +33,9 @@ class FilterChipBar extends StatelessWidget {
                 width: 1,
               ),
               labelStyle: TextStyle(
-                color: isSelected ? AppTheme.primaryTeal : AppTheme.textSecondary,
+                color: isSelected
+                    ? AppTheme.primaryTeal
+                    : AppTheme.textSecondary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 fontSize: 13,
               ),

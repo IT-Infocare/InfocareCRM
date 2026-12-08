@@ -1,15 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../utils/formatters.dart';
 
 class StatusBadge extends StatelessWidget {
   final String status;
   final Color? customColor;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-    this.customColor,
-  });
+  const StatusBadge({super.key, required this.status, this.customColor});
 
   Color _getStatusColor(String s) {
     if (customColor != null) return customColor!;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -34,10 +34,11 @@ class ReportsScreen extends StatelessWidget {
                       );
                     }
                     final s = controller.snapshot.value;
-                    if (s == null)
+                    if (s == null) {
                       return const Center(
                         child: Text('No report data available'),
                       );
+                    }
                     return SingleChildScrollView(
                       padding: const EdgeInsets.all(24),
                       child: Column(
@@ -275,7 +276,7 @@ class _ReportFilterBar extends StatelessWidget {
           SizedBox(
             width: 180,
             child: DropdownButtonFormField<DateTime?>(
-              value: month == null
+              initialValue: month == null
                   ? null
                   : months.cast<DateTime?>().firstWhere(
                       (m) => m == month,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_constants.dart';
 import '../../config/app_routes.dart';
@@ -47,7 +47,8 @@ class QuotationListScreen extends StatelessWidget {
                         Obx(() {
                           return FilterChipBar(
                             options: ['All', ...AppConstants.quotationStatuses],
-                            selectedOption: controller.selectedFilterStatus.value,
+                            selectedOption:
+                                controller.selectedFilterStatus.value,
                             onSelected: (val) {
                               controller.selectedFilterStatus.value = val;
                               controller.fetchQuotations();
@@ -62,7 +63,9 @@ class QuotationListScreen extends StatelessWidget {
                             final rows = controller.quotations.map((q) {
                               return DataRow(
                                 onSelectChanged: (_) {
-                                  Get.toNamed(AppRoutes.quotationDetailWithId(q.id));
+                                  Get.toNamed(
+                                    AppRoutes.quotationDetailWithId(q.id),
+                                  );
                                 },
                                 cells: [
                                   DataCell(
@@ -70,30 +73,52 @@ class QuotationListScreen extends StatelessWidget {
                                       children: [
                                         Text(
                                           '${q.quotationNumber} v${q.version}',
-                                          style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.textPrimary,
+                                          ),
                                         ),
                                         if (q.isAiDraft) ...[
                                           const SizedBox(width: 8),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: AppTheme.primaryTeal.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(4),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
                                             ),
-                                            child: const Text('AI Draft', style: TextStyle(fontSize: 10, color: AppTheme.primaryTeal, fontWeight: FontWeight.bold)),
+                                            decoration: BoxDecoration(
+                                              color: AppTheme.primaryTeal
+                                                  .withValues(alpha: 0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                            child: const Text(
+                                              'AI Draft',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                color: AppTheme.primaryTeal,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       ],
                                     ),
                                   ),
                                   DataCell(Text(q.customerName)),
-                                  DataCell(Text(AppDateUtils.formatDate(q.createdAt))),
+                                  DataCell(
+                                    Text(AppDateUtils.formatDate(q.createdAt)),
+                                  ),
                                   DataCell(Text(q.preparedBy)),
-                                  DataCell(Text(AppDateUtils.formatDate(q.validUntil))),
+                                  DataCell(
+                                    Text(AppDateUtils.formatDate(q.validUntil)),
+                                  ),
                                   DataCell(
                                     Text(
                                       CurrencyUtils.format(q.totalAmount),
-                                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.primaryTeal,
+                                      ),
                                     ),
                                   ),
                                   DataCell(StatusBadge(status: q.status)),

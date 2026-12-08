@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_theme.dart';
 import '../../../controllers/settings_controller.dart';
@@ -39,8 +39,12 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
     final c = widget.company;
     _nameController = TextEditingController(text: c?.name ?? '');
     _codeController = TextEditingController(text: c?.code ?? '');
-    _tradeLicenceController = TextEditingController(text: c?.tradeLicenceNo ?? '');
-    _industryController = TextEditingController(text: c?.industry ?? 'IT & Surveillance Solutions');
+    _tradeLicenceController = TextEditingController(
+      text: c?.tradeLicenceNo ?? '',
+    );
+    _industryController = TextEditingController(
+      text: c?.industry ?? 'IT & Surveillance Solutions',
+    );
     _taxNumberController = TextEditingController(text: c?.taxNumber ?? '');
     _countryController = TextEditingController(text: c?.country ?? 'UAE');
     _emirateController = TextEditingController(text: c?.emirate ?? 'Dubai');
@@ -111,7 +115,9 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
-        width: MediaQuery.of(context).size.width > 720 ? 680 : MediaQuery.of(context).size.width * 0.94,
+        width: MediaQuery.of(context).size.width > 720
+            ? 680
+            : MediaQuery.of(context).size.width * 0.94,
         constraints: BoxConstraints(
           maxWidth: 680,
           maxHeight: MediaQuery.of(context).size.height * 0.9,
@@ -135,12 +141,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                           color: AppTheme.primaryTeal.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.corporate_fare, color: AppTheme.primaryTeal, size: 22),
+                        child: const Icon(
+                          Icons.corporate_fare,
+                          color: AppTheme.primaryTeal,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        isEditing ? 'Edit Parent Company' : 'Register Parent Company',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                        isEditing
+                            ? 'Edit Parent Company'
+                            : 'Register Parent Company',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                     ],
                   ),
@@ -166,15 +182,27 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Company Name *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Company Name *',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _nameController,
                                   decoration: const InputDecoration(
                                     hintText: 'e.g. InfoCare Systems',
-                                    prefixIcon: Icon(Icons.business_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.business_outlined,
+                                      size: 18,
+                                    ),
                                   ),
-                                  validator: (v) => Validators.required(v, message: 'Company Name is required'),
+                                  validator: (v) => Validators.required(
+                                    v,
+                                    message: 'Company Name is required',
+                                  ),
                                 ),
                               ],
                             ),
@@ -185,11 +213,19 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Company Code', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Company Code',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _codeController,
-                                  decoration: const InputDecoration(hintText: 'e.g. INFOCARE'),
+                                  decoration: const InputDecoration(
+                                    hintText: 'e.g. INFOCARE',
+                                  ),
                                 ),
                               ],
                             ),
@@ -205,13 +241,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Trade License No.', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Trade License No.',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _tradeLicenceController,
                                   decoration: const InputDecoration(
                                     hintText: 'e.g. CN-1029384',
-                                    prefixIcon: Icon(Icons.assignment_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.assignment_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -222,13 +267,23 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Industry / Sector', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Industry / Sector',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _industryController,
                                   decoration: const InputDecoration(
-                                    hintText: 'e.g. IT & Surveillance Solutions',
-                                    prefixIcon: Icon(Icons.domain_outlined, size: 18),
+                                    hintText:
+                                        'e.g. IT & Surveillance Solutions',
+                                    prefixIcon: Icon(
+                                      Icons.domain_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -245,13 +300,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Tax Registration No. (TRN)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Tax Registration No. (TRN)',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _taxNumberController,
                                   decoration: const InputDecoration(
                                     hintText: '100293847500001',
-                                    prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.badge_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -262,13 +326,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Country', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Country',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _countryController,
                                   decoration: const InputDecoration(
                                     hintText: 'UAE',
-                                    prefixIcon: Icon(Icons.public_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.public_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -285,13 +358,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Emirate / State', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Emirate / State',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _emirateController,
                                   decoration: const InputDecoration(
                                     hintText: 'Dubai',
-                                    prefixIcon: Icon(Icons.map_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.map_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -302,13 +384,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('City', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'City',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _cityController,
                                   decoration: const InputDecoration(
                                     hintText: 'Dubai',
-                                    prefixIcon: Icon(Icons.location_city_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.location_city_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -325,13 +416,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Headquarters Phone', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Headquarters Phone',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _phoneController,
                                   decoration: const InputDecoration(
                                     hintText: '+971 4 321 0000',
-                                    prefixIcon: Icon(Icons.phone_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.phone_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -342,13 +442,22 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Corporate Email', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Corporate Email',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _emailController,
                                   decoration: const InputDecoration(
                                     hintText: 'info@infocaresystems.com',
-                                    prefixIcon: Icon(Icons.email_outlined, size: 18),
+                                    prefixIcon: Icon(
+                                      Icons.email_outlined,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -359,7 +468,13 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                       const SizedBox(height: 14),
 
                       // Website URL
-                      const Text('Official Website', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Official Website',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _websiteController,
@@ -371,13 +486,20 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                       const SizedBox(height: 14),
 
                       // Address
-                      const Text('Registered Headquarters Address', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Registered Headquarters Address',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _addressController,
                         maxLines: 2,
                         decoration: const InputDecoration(
-                          hintText: 'Business Bay, Tower B, Office 1204, Dubai, UAE',
+                          hintText:
+                              'Business Bay, Tower B, Office 1204, Dubai, UAE',
                           prefixIcon: Padding(
                             padding: EdgeInsets.only(bottom: 24),
                             child: Icon(Icons.pin_drop_outlined, size: 18),
@@ -387,13 +509,20 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                       const SizedBox(height: 14),
 
                       // Notes
-                      const Text('Notes & Corporate Overview', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Notes & Corporate Overview',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _notesController,
                         maxLines: 2,
                         decoration: const InputDecoration(
-                          hintText: 'Parent group company holding subsidiaries and branches.',
+                          hintText:
+                              'Parent group company holding subsidiaries and branches.',
                           prefixIcon: Padding(
                             padding: EdgeInsets.only(bottom: 24),
                             child: Icon(Icons.note_alt_outlined, size: 18),
@@ -404,7 +533,10 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
 
                       // Active Toggle
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey.shade50,
                           borderRadius: BorderRadius.circular(10),
@@ -416,7 +548,9 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             Row(
                               children: [
                                 Icon(
-                                  _isActive ? Icons.check_circle_outline : Icons.cancel_outlined,
+                                  _isActive
+                                      ? Icons.check_circle_outline
+                                      : Icons.cancel_outlined,
                                   color: _isActive ? Colors.green : Colors.grey,
                                   size: 20,
                                 ),
@@ -424,10 +558,21 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('Operational Status', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                    const Text(
+                                      'Operational Status',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                     Text(
-                                      _isActive ? 'Active organization entity' : 'Inactive / Archived',
-                                      style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                                      _isActive
+                                          ? 'Active organization entity'
+                                          : 'Inactive / Archived',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade600,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -435,8 +580,9 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                             ),
                             Switch(
                               value: _isActive,
-                              activeColor: AppTheme.primaryTeal,
-                              onChanged: (val) => setState(() => _isActive = val),
+                              activeThumbColor: AppTheme.primaryTeal,
+                              onChanged: (val) =>
+                                  setState(() => _isActive = val),
                             ),
                           ],
                         ),
@@ -463,10 +609,15 @@ class _CompanyFormDialogState extends State<CompanyFormDialog> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryTeal,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 12,
+                      ),
                     ),
                     onPressed: _submit,
-                    child: Text(isEditing ? 'Save Changes' : 'Register Company'),
+                    child: Text(
+                      isEditing ? 'Save Changes' : 'Register Company',
+                    ),
                   ),
                 ],
               ),

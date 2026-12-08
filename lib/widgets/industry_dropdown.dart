@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../models/industry_model.dart';
@@ -27,7 +27,7 @@ class IndustryDropdown extends StatelessWidget {
           .toList();
       final selected = options.any((i) => i.id == value) ? value : null;
       final dropdown = DropdownButtonFormField<String?>(
-        value: selected,
+        initialValue: selected,
         isExpanded: true,
         decoration: const InputDecoration(hintText: 'Select industry'),
         items: [

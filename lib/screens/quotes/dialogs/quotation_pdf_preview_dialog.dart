@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../config/app_theme.dart';
@@ -10,10 +10,7 @@ import '../../../widgets/status_badge.dart';
 class QuotationPdfPreviewDialog extends StatelessWidget {
   final QuotationModel quote;
 
-  const QuotationPdfPreviewDialog({
-    super.key,
-    required this.quote,
-  });
+  const QuotationPdfPreviewDialog({super.key, required this.quote});
 
   void _openExternalPdf() async {
     if (quote.pdfUrl != null && quote.pdfUrl!.isNotEmpty) {
@@ -64,7 +61,11 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                       color: AppTheme.danger.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.picture_as_pdf, color: AppTheme.danger, size: 20),
+                    child: const Icon(
+                      Icons.picture_as_pdf,
+                      color: AppTheme.danger,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -82,7 +83,10 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                         const SizedBox(height: 2),
                         const Text(
                           'Commercial Quotation & Bill of Quantities Document',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF94A3B8),
+                          ),
                         ),
                       ],
                     ),
@@ -93,10 +97,16 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Color(0xFF475569)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                       ),
                       icon: const Icon(Icons.open_in_new, size: 15),
-                      label: const Text('Open External PDF', style: TextStyle(fontSize: 13)),
+                      label: const Text(
+                        'Open External PDF',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                     const SizedBox(width: 12),
                   ],
@@ -145,10 +155,15 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                   Row(
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF0F766E),
-                                          borderRadius: BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: const Text(
                                           'INFOCARE',
@@ -176,16 +191,25 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                   const SizedBox(height: 6),
                                   const Text(
                                     'Enterprise ICT, Security & Infrastructure Solutions',
-                                    style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF475569),
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   const Text(
                                     'P.O. Box 23412, Dubai, United Arab Emirates',
-                                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF64748B),
+                                    ),
                                   ),
                                   const Text(
                                     'TRN / VAT: 100234857200003 · sales@infocare.ae',
-                                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF64748B),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -239,7 +263,9 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +291,10 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                     const SizedBox(height: 4),
                                     const Text(
                                       'Corporate Client',
-                                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF64748B),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -280,15 +309,26 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 child: Column(
                                   children: [
-                                    _buildMetaRow('Date of Issue:', AppDateUtils.formatDate(quote.createdAt)),
+                                    _buildMetaRow(
+                                      'Date of Issue:',
+                                      AppDateUtils.formatDate(quote.createdAt),
+                                    ),
                                     const SizedBox(height: 6),
-                                    _buildMetaRow('Valid Until:', AppDateUtils.formatDate(quote.validUntil)),
+                                    _buildMetaRow(
+                                      'Valid Until:',
+                                      AppDateUtils.formatDate(quote.validUntil),
+                                    ),
                                     const SizedBox(height: 6),
-                                    _buildMetaRow('Prepared By:', quote.preparedBy),
+                                    _buildMetaRow(
+                                      'Prepared By:',
+                                      quote.preparedBy,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -320,19 +360,88 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                             children: [
                               // Table Header
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
                                 decoration: const BoxDecoration(
                                   color: Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.vertical(top: Radius.circular(5)),
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(5),
+                                  ),
                                 ),
                                 child: const Row(
                                   children: [
-                                    SizedBox(width: 32, child: Text('#', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
-                                    Expanded(flex: 5, child: Text('ITEM / PRODUCT & SPECIFICATION', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
-                                    SizedBox(width: 50, child: Text('QTY', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
-                                    SizedBox(width: 100, child: Text('UNIT PRICE', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
-                                    SizedBox(width: 60, child: Text('DISC %', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
-                                    SizedBox(width: 110, child: Text('TOTAL (AED)', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF475569)))),
+                                    SizedBox(
+                                      width: 32,
+                                      child: Text(
+                                        '#',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 5,
+                                      child: Text(
+                                        'ITEM / PRODUCT & SPECIFICATION',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 50,
+                                      child: Text(
+                                        'QTY',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 100,
+                                      child: Text(
+                                        'UNIT PRICE',
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 60,
+                                      child: Text(
+                                        'DISC %',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 110,
+                                      child: Text(
+                                        'TOTAL (AED)',
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 11,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -344,7 +453,10 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                   child: Center(
                                     child: Text(
                                       'No BOQ items added to this quotation.',
-                                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                                      style: TextStyle(
+                                        color: Color(0xFF94A3B8),
+                                        fontSize: 13,
+                                      ),
                                     ),
                                   ),
                                 )
@@ -353,35 +465,60 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                   final item = quote.items[index];
                                   final isEven = index % 2 == 0;
                                   return Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: isEven ? Colors.white : const Color(0xFFFAFAFA),
-                                      border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                                      color: isEven
+                                          ? Colors.white
+                                          : const Color(0xFFFAFAFA),
+                                      border: const Border(
+                                        top: BorderSide(
+                                          color: Color(0xFFE2E8F0),
+                                        ),
+                                      ),
                                     ),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         SizedBox(
                                           width: 32,
                                           child: Text(
                                             '${index + 1}',
-                                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.bold),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF64748B),
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                         Expanded(
                                           flex: 5,
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 item.productName,
-                                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFF0F172A),
+                                                ),
                                               ),
-                                              if (item.description != null && item.description!.isNotEmpty) ...[
+                                              if (item.description != null &&
+                                                  item
+                                                      .description!
+                                                      .isNotEmpty) ...[
                                                 const SizedBox(height: 2),
                                                 Text(
                                                   item.description!,
-                                                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    color: Color(0xFF64748B),
+                                                  ),
                                                 ),
                                               ],
                                             ],
@@ -392,15 +529,23 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                           child: Text(
                                             '${item.quantity}',
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF0F172A),
+                                            ),
                                           ),
                                         ),
                                         SizedBox(
                                           width: 100,
                                           child: Text(
-                                            CurrencyUtils.format(item.unitPrice),
+                                            CurrencyUtils.format(
+                                              item.unitPrice,
+                                            ),
                                             textAlign: TextAlign.right,
-                                            style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF0F172A),
+                                            ),
                                           ),
                                         ),
                                         SizedBox(
@@ -408,15 +553,24 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                           child: Text(
                                             '${item.discount}%',
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF64748B),
+                                            ),
                                           ),
                                         ),
                                         SizedBox(
                                           width: 110,
                                           child: Text(
-                                            CurrencyUtils.format(item.lineTotal),
+                                            CurrencyUtils.format(
+                                              item.lineTotal,
+                                            ),
                                             textAlign: TextAlign.right,
-                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F766E)),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF0F766E),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -434,24 +588,36 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Container(
-                              constraints: const BoxConstraints(minWidth: 280, maxWidth: 360),
+                              constraints: const BoxConstraints(
+                                minWidth: 280,
+                                maxWidth: 360,
+                              ),
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFFCBD5E1)),
+                                border: Border.all(
+                                  color: const Color(0xFFCBD5E1),
+                                ),
                               ),
                               child: Column(
                                 children: [
-                                  _buildSummaryLine('Subtotal:', CurrencyUtils.format(quote.subtotal)),
+                                  _buildSummaryLine(
+                                    'Subtotal:',
+                                    CurrencyUtils.format(quote.subtotal),
+                                  ),
                                   const SizedBox(height: 6),
-                                  _buildSummaryLine('VAT (5%):', CurrencyUtils.format(quote.vatAmount)),
+                                  _buildSummaryLine(
+                                    'VAT (5%):',
+                                    CurrencyUtils.format(quote.vatAmount),
+                                  ),
                                   const Padding(
                                     padding: EdgeInsets.symmetric(vertical: 8),
                                     child: Divider(color: Color(0xFFCBD5E1)),
                                   ),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       const Flexible(
                                         child: Text(
@@ -497,15 +663,27 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           '• Payment Terms: ${quote.terms ?? '50% advance with Purchase Order, 50% upon delivery & installation completion.'}',
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF475569), height: 1.5),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF475569),
+                            height: 1.5,
+                          ),
                         ),
                         Text(
                           '• Quotation Validity: Valid until ${AppDateUtils.formatDate(quote.validUntil)}.',
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF475569), height: 1.5),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF475569),
+                            height: 1.5,
+                          ),
                         ),
                         const Text(
                           '• Warranty: 12 months comprehensive hardware warranty from date of commissioning.',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF475569), height: 1.5),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF475569),
+                            height: 1.5,
+                          ),
                         ),
 
                         const SizedBox(height: 36),
@@ -520,7 +698,11 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                               children: [
                                 const Text(
                                   'For Infocare Systems LLC',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0F172A),
+                                  ),
                                 ),
                                 const SizedBox(height: 36),
                                 Container(
@@ -531,7 +713,10 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 const Text(
                                   'Authorized Signatory & Stamp',
-                                  style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ),
@@ -542,7 +727,11 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                               children: [
                                 const Text(
                                   'Customer Acceptance',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0F172A),
+                                  ),
                                 ),
                                 const SizedBox(height: 36),
                                 Container(
@@ -553,7 +742,10 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 const Text(
                                   'Signature & Official Company Seal',
-                                  style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ),
@@ -584,7 +776,11 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           value,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF0F172A),
+          ),
         ),
       ],
     );
@@ -595,10 +791,20 @@ class QuotationPdfPreviewDialog extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(
-          child: Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          ),
         ),
         const SizedBox(width: 8),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0F172A),
+          ),
+        ),
       ],
     );
   }

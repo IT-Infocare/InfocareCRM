@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_constants.dart';
 import '../../../config/app_theme.dart';
@@ -46,11 +46,16 @@ class _UserFormDialogState extends State<UserFormDialog> {
 
       final matchedRole = AppConstants.allRoles.firstWhere(
         (r) => r.toLowerCase() == u.role.toLowerCase(),
-        orElse: () => AppConstants.allRoles.contains(u.role) ? u.role : AppConstants.roleBranchSales,
+        orElse: () => AppConstants.allRoles.contains(u.role)
+            ? u.role
+            : AppConstants.roleBranchSales,
       );
       _selectedRole = matchedRole;
 
-      final branches = u.branch.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      final branches = u.branch
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty);
       if (branches.isNotEmpty) {
         _selectedBranchCodes.clear();
         _selectedBranchCodes.addAll(branches);
@@ -59,21 +64,32 @@ class _UserFormDialogState extends State<UserFormDialog> {
   }
 
   List<Map<String, String>> _getAvailableBranches() {
-    if (Get.isRegistered<AuthController>() && AuthController.to.branches.isNotEmpty) {
-      return AuthController.to.branches.where((b) => b.isActive).map((b) => {
-        'id': b.id,
-        'name': b.displayShortName,
-        'code': b.displayShortName,
-      }).toList();
+    if (Get.isRegistered<AuthController>() &&
+        AuthController.to.branches.isNotEmpty) {
+      return AuthController.to.branches
+          .where((b) => b.isActive)
+          .map(
+            (b) => {
+              'id': b.id,
+              'name': b.displayShortName,
+              'code': b.displayShortName,
+            },
+          )
+          .toList();
     }
     if (Get.isRegistered<SettingsController>()) {
       final s = Get.find<SettingsController>();
       if (s.branches.isNotEmpty) {
-        return s.branches.where((b) => b.isActive).map((b) => {
-          'id': b.id,
-          'name': b.displayShortName,
-          'code': b.displayShortName,
-        }).toList();
+        return s.branches
+            .where((b) => b.isActive)
+            .map(
+              (b) => {
+                'id': b.id,
+                'name': b.displayShortName,
+                'code': b.displayShortName,
+              },
+            )
+            .toList();
       }
     }
     return _defaultBranches;
@@ -92,12 +108,17 @@ class _UserFormDialogState extends State<UserFormDialog> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       if (_selectedBranchCodes.isEmpty) {
-        Get.snackbar('Validation Error', 'Please select at least one assigned branch.');
+        Get.snackbar(
+          'Validation Error',
+          'Please select at least one assigned branch.',
+        );
         return;
       }
 
       final payload = <String, dynamic>{
-        'username': _usernameController.text.trim().isNotEmpty ? _usernameController.text.trim() : _emailController.text.trim(),
+        'username': _usernameController.text.trim().isNotEmpty
+            ? _usernameController.text.trim()
+            : _emailController.text.trim(),
         'name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
         'phone': _phoneController.text.trim(),
@@ -127,7 +148,9 @@ class _UserFormDialogState extends State<UserFormDialog> {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
-        width: MediaQuery.of(context).size.width > 600 ? 560 : MediaQuery.of(context).size.width * 0.94,
+        width: MediaQuery.of(context).size.width > 600
+            ? 560
+            : MediaQuery.of(context).size.width * 0.94,
         constraints: BoxConstraints(
           maxWidth: 560,
           maxHeight: MediaQuery.of(context).size.height * 0.9,
@@ -144,12 +167,21 @@ class _UserFormDialogState extends State<UserFormDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      isEditing ? 'Edit User Account' : 'Create System User Account',
+                      isEditing
+                          ? 'Edit User Account'
+                          : 'Create System User Account',
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
                     ),
                   ),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Get.back()),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Get.back(),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -164,12 +196,23 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Username *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Username *',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _usernameController,
-                                  decoration: const InputDecoration(hintText: 'e.g. Admin or sarah'),
-                                  validator: (v) => Validators.required(v, message: 'Username required'),
+                                  decoration: const InputDecoration(
+                                    hintText: 'e.g. Admin or sarah',
+                                  ),
+                                  validator: (v) => Validators.required(
+                                    v,
+                                    message: 'Username required',
+                                  ),
                                 ),
                               ],
                             ),
@@ -181,17 +224,23 @@ class _UserFormDialogState extends State<UserFormDialog> {
                               children: [
                                 Text(
                                   isEditing ? 'New Password' : 'Password *',
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _passwordController,
                                   obscureText: true,
                                   decoration: InputDecoration(
-                                    hintText: isEditing ? 'Leave blank to keep unchanged' : 'Default: Info@1234',
+                                    hintText: isEditing
+                                        ? 'Leave blank to keep unchanged'
+                                        : 'Default: Info@1234',
                                   ),
                                   validator: (v) {
-                                    if (!isEditing && (v == null || v.trim().isEmpty)) {
+                                    if (!isEditing &&
+                                        (v == null || v.trim().isEmpty)) {
                                       return 'Password required';
                                     }
                                     return null;
@@ -203,11 +252,18 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text('Full Name *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Full Name *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _nameController,
-                        validator: (v) => Validators.required(v, message: 'Name required'),
+                        validator: (v) =>
+                            Validators.required(v, message: 'Name required'),
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -216,7 +272,13 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Email Address *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Email Address *',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _emailController,
@@ -230,11 +292,19 @@ class _UserFormDialogState extends State<UserFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Phone Number', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Phone Number',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _phoneController,
-                                  decoration: const InputDecoration(hintText: '+971 50 000 0000'),
+                                  decoration: const InputDecoration(
+                                    hintText: '+971 50 000 0000',
+                                  ),
                                 ),
                               ],
                             ),
@@ -242,11 +312,17 @@ class _UserFormDialogState extends State<UserFormDialog> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text('Assigned Role *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Assigned Role *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        value: _selectedRole,
+                        initialValue: _selectedRole,
                         items: AppConstants.allRoles.map((r) {
                           return DropdownMenuItem<String>(
                             value: r,
@@ -264,12 +340,21 @@ class _UserFormDialogState extends State<UserFormDialog> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Assigned Branches * (Select Multiple)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                          const Text(
+                            'Assigned Branches * (Select Multiple)',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
                           TextButton(
                             onPressed: () {
-                              final allCodes = _getAvailableBranches().map((b) => b['code'] ?? b['name']!).toSet();
+                              final allCodes = _getAvailableBranches()
+                                  .map((b) => b['code'] ?? b['name']!)
+                                  .toSet();
                               setState(() {
-                                if (_selectedBranchCodes.length == allCodes.length) {
+                                if (_selectedBranchCodes.length ==
+                                    allCodes.length) {
                                   _selectedBranchCodes.clear();
                                   _selectedBranchCodes.add(allCodes.first);
                                 } else {
@@ -278,57 +363,70 @@ class _UserFormDialogState extends State<UserFormDialog> {
                               });
                             },
                             child: Text(
-                              _selectedBranchCodes.length == _getAvailableBranches().length ? 'Deselect Extra' : 'Select All',
-                              style: const TextStyle(fontSize: 12, color: AppTheme.primaryTeal),
+                              _selectedBranchCodes.length ==
+                                      _getAvailableBranches().length
+                                  ? 'Deselect Extra'
+                                  : 'Select All',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.primaryTeal,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Builder(builder: (context) {
-                        final branchesList = _getAvailableBranches();
-                        return Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                            color: AppTheme.surface,
-                          ),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: branchesList.map((b) {
-                              final code = b['code'] ?? b['name']!;
-                              final isSelected = _selectedBranchCodes.contains(code);
-                              return FilterChip(
-                                label: Text(
-                                  code,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isSelected ? Colors.white : AppTheme.textPrimary,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      Builder(
+                        builder: (context) {
+                          final branchesList = _getAvailableBranches();
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(8),
+                              color: AppTheme.surface,
+                            ),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: branchesList.map((b) {
+                                final code = b['code'] ?? b['name']!;
+                                final isSelected = _selectedBranchCodes
+                                    .contains(code);
+                                return FilterChip(
+                                  label: Text(
+                                    code,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppTheme.textPrimary,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
                                   ),
-                                ),
-                                selected: isSelected,
-                                selectedColor: AppTheme.primaryTeal,
-                                checkmarkColor: Colors.white,
-                                backgroundColor: Colors.grey.shade100,
-                                onSelected: (selected) {
-                                  setState(() {
-                                    if (selected) {
-                                      _selectedBranchCodes.add(code);
-                                    } else {
-                                      if (_selectedBranchCodes.length > 1) {
-                                        _selectedBranchCodes.remove(code);
+                                  selected: isSelected,
+                                  selectedColor: AppTheme.primaryTeal,
+                                  checkmarkColor: Colors.white,
+                                  backgroundColor: Colors.grey.shade100,
+                                  onSelected: (selected) {
+                                    setState(() {
+                                      if (selected) {
+                                        _selectedBranchCodes.add(code);
+                                      } else {
+                                        if (_selectedBranchCodes.length > 1) {
+                                          _selectedBranchCodes.remove(code);
+                                        }
                                       }
-                                    }
-                                  });
-                                },
-                              );
-                            }).toList(),
-                          ),
-                        );
-                      }),
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -337,13 +435,19 @@ class _UserFormDialogState extends State<UserFormDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+                  OutlinedButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('Cancel'),
+                  ),
                   const SizedBox(width: 12),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryTeal,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
                     ),
                     onPressed: _submit,
                     child: Text(isEditing ? 'Update User' : 'Create User'),

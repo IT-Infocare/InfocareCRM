@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_theme.dart';
 import '../../../controllers/product_controller.dart';
@@ -13,7 +13,8 @@ class ProductBundleFormDialog extends StatefulWidget {
   const ProductBundleFormDialog({super.key, this.bundle});
 
   @override
-  State<ProductBundleFormDialog> createState() => _ProductBundleFormDialogState();
+  State<ProductBundleFormDialog> createState() =>
+      _ProductBundleFormDialogState();
 }
 
 class _SelectedBundleItem {
@@ -37,14 +38,18 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.bundle?.name ?? '');
-    _descController = TextEditingController(text: widget.bundle?.description ?? '');
+    _descController = TextEditingController(
+      text: widget.bundle?.description ?? '',
+    );
     _priceController = TextEditingController(
       text: widget.bundle != null ? widget.bundle!.bundlePrice.toString() : '',
     );
 
     if (widget.bundle != null) {
       for (final item in widget.bundle!.items) {
-        _items.add(_SelectedBundleItem(product: item.product, quantity: item.quantity));
+        _items.add(
+          _SelectedBundleItem(product: item.product, quantity: item.quantity),
+        );
       }
     }
   }
@@ -58,7 +63,10 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
   }
 
   double get _calculatedRetailTotal {
-    return _items.fold(0.0, (sum, item) => sum + (item.product.unitPrice * item.quantity));
+    return _items.fold(
+      0.0,
+      (sum, item) => sum + (item.product.unitPrice * item.quantity),
+    );
   }
 
   void _addItem(ProductModel product) {
@@ -84,10 +92,9 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
         'name': _nameController.text.trim(),
         'description': _descController.text.trim(),
         'bundle_price': double.tryParse(_priceController.text.trim()) ?? 0.0,
-        'items': _items.map((i) => {
-          'product': i.product.toJson(),
-          'quantity': i.quantity,
-        }).toList(),
+        'items': _items
+            .map((i) => {'product': i.product.toJson(), 'quantity': i.quantity})
+            .toList(),
       };
 
       if (Get.isRegistered<ProductController>()) {
@@ -98,7 +105,9 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final productCtrl = Get.isRegistered<ProductController>() ? Get.find<ProductController>() : null;
+    final productCtrl = Get.isRegistered<ProductController>()
+        ? Get.find<ProductController>()
+        : null;
     final availableProducts = productCtrl?.products ?? <ProductModel>[];
 
     return Dialog(
@@ -117,9 +126,15 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                 children: [
                   Text(
                     isEditing ? 'Edit Product Bundle' : 'Create Product Bundle',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Get.back()),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Get.back(),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -128,23 +143,39 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Bundle Name *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Bundle Name *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _nameController,
-                        validator: (v) => Validators.required(v, message: 'Bundle name required'),
+                        validator: (v) => Validators.required(
+                          v,
+                          message: 'Bundle name required',
+                        ),
                         decoration: const InputDecoration(
                           hintText: 'e.g. Standard 8-Camera Complete Package',
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text('Description', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text(
+                        'Description',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _descController,
                         maxLines: 2,
                         decoration: const InputDecoration(
-                          hintText: 'Includes cameras, NVR, storage, and standard setup...',
+                          hintText:
+                              'Includes cameras, NVR, storage, and standard setup...',
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -154,13 +185,21 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Package Price (AED) *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                const Text(
+                                  'Package Price (AED) *',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _priceController,
                                   keyboardType: TextInputType.number,
                                   validator: Validators.number,
-                                  decoration: const InputDecoration(hintText: 'e.g. 12500'),
+                                  decoration: const InputDecoration(
+                                    hintText: 'e.g. 12500',
+                                  ),
                                 ),
                               ],
                             ),
@@ -177,11 +216,23 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Sum of Individual Items', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                                  const Text(
+                                    'Sum of Individual Items',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    CurrencyUtils.format(_calculatedRetailTotal),
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.primaryTeal),
+                                    CurrencyUtils.format(
+                                      _calculatedRetailTotal,
+                                    ),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: AppTheme.primaryTeal,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -193,7 +244,13 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Included Products', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          const Text(
+                            'Included Products',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
                           if (availableProducts.isNotEmpty)
                             PopupMenuButton<ProductModel>(
                               tooltip: 'Add item to bundle',
@@ -202,10 +259,20 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                                   return PopupMenuItem<ProductModel>(
                                     value: p,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(p.name, style: const TextStyle(fontSize: 13)),
-                                        Text(CurrencyUtils.format(p.unitPrice), style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                                        Text(
+                                          p.name,
+                                          style: const TextStyle(fontSize: 13),
+                                        ),
+                                        Text(
+                                          CurrencyUtils.format(p.unitPrice),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: AppTheme.textSecondary,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   );
@@ -213,16 +280,32 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                               },
                               onSelected: _addItem,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryTeal.withValues(alpha: 0.1),
+                                  color: AppTheme.primaryTeal.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Row(
                                   children: [
-                                    Icon(Icons.add, size: 16, color: AppTheme.primaryTeal),
+                                    Icon(
+                                      Icons.add,
+                                      size: 16,
+                                      color: AppTheme.primaryTeal,
+                                    ),
                                     SizedBox(width: 4),
-                                    Text('Add Product', style: TextStyle(color: AppTheme.primaryTeal, fontSize: 12, fontWeight: FontWeight.bold)),
+                                    Text(
+                                      'Add Product',
+                                      style: TextStyle(
+                                        color: AppTheme.primaryTeal,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -237,12 +320,18 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                           decoration: BoxDecoration(
                             color: AppTheme.background,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppTheme.border, style: BorderStyle.solid),
+                            border: Border.all(
+                              color: AppTheme.border,
+                              style: BorderStyle.solid,
+                            ),
                           ),
                           child: const Center(
                             child: Text(
                               'No products added yet. Click "+ Add Product" to attach items to this bundle.',
-                              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textMuted,
+                              ),
                             ),
                           ),
                         )
@@ -258,11 +347,23 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(item.product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                                      Text('${item.product.sku} • ${CurrencyUtils.format(item.product.unitPrice)} each',
-                                          style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                                      Text(
+                                        item.product.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${item.product.sku} • ${CurrencyUtils.format(item.product.unitPrice)} each',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -270,7 +371,10 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.remove_circle_outline, size: 18),
+                                      icon: const Icon(
+                                        Icons.remove_circle_outline,
+                                        size: 18,
+                                      ),
                                       onPressed: () {
                                         setState(() {
                                           if (item.quantity > 1) {
@@ -281,9 +385,18 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                                         });
                                       },
                                     ),
-                                    Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                    Text(
+                                      '${item.quantity}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                     IconButton(
-                                      icon: const Icon(Icons.add_circle_outline, size: 18),
+                                      icon: const Icon(
+                                        Icons.add_circle_outline,
+                                        size: 18,
+                                      ),
                                       onPressed: () {
                                         setState(() {
                                           item.quantity += 1;
@@ -291,7 +404,11 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
                                       },
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        size: 18,
+                                        color: Colors.red,
+                                      ),
                                       onPressed: () => _removeItem(index),
                                     ),
                                   ],
@@ -308,7 +425,10 @@ class _ProductBundleFormDialogState extends State<ProductBundleFormDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+                  OutlinedButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('Cancel'),
+                  ),
                   const SizedBox(width: 12),
                   ElevatedButton(
                     onPressed: _submit,

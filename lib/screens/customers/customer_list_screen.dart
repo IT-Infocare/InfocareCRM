@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -53,17 +53,33 @@ class CustomerListScreen extends StatelessWidget {
                             final rows = controller.customers.map((c) {
                               return DataRow(
                                 onSelectChanged: (_) {
-                                  Get.toNamed(AppRoutes.customerDetailWithId(c.id));
+                                  Get.toNamed(
+                                    AppRoutes.customerDetailWithId(c.id),
+                                  );
                                 },
                                 cells: [
                                   DataCell(
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                                        Text(
+                                          c.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.textPrimary,
+                                          ),
+                                        ),
                                         if (c.companyName != null)
-                                          Text(c.companyName!, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                                          Text(
+                                            c.companyName!,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
@@ -74,7 +90,10 @@ class CustomerListScreen extends StatelessWidget {
                                   DataCell(
                                     Text(
                                       CurrencyUtils.format(c.totalRevenue),
-                                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryTeal),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.primaryTeal,
+                                      ),
                                     ),
                                   ),
                                 ],

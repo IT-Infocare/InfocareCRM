@@ -63,8 +63,9 @@ class SettingsController extends GetxController {
       }
 
       final pbRes = results[4] as ApiResponse<List<ProductBundleModel>>;
-      if (pbRes.success && pbRes.data != null)
+      if (pbRes.success && pbRes.data != null) {
         productBundles.assignAll(pbRes.data!);
+      }
 
       final iRes = results[5] as ApiResponse<List<IndustryModel>>;
       if (iRes.success && iRes.data != null) _setIndustries(iRes.data!);
@@ -229,8 +230,9 @@ class SettingsController extends GetxController {
     final sorted = List<IndustryModel>.of(list)
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     industries.assignAll(sorted);
-    if (Get.isRegistered<AuthController>())
+    if (Get.isRegistered<AuthController>()) {
       AuthController.to.industries.assignAll(sorted);
+    }
   }
 
   Future<bool> createIndustry(Map<String, dynamic> payload) async {

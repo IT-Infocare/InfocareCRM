@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
@@ -7,6 +7,7 @@ import '../../controllers/lead_controller.dart';
 import '../../models/lead_model.dart';
 import '../../utils/currency_utils.dart';
 import '../../utils/date_utils.dart';
+import '../../utils/lead_source_utils.dart';
 import '../../utils/permission_utils.dart';
 import '../../widgets/app_header.dart';
 import '../../services/attachment_service.dart';
@@ -197,10 +198,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        lead.source
-                                                .replaceAll('_', ' ')
-                                                .capitalizeFirst ??
-                                            lead.source,
+                                        LeadSourceUtils.getLabel(lead.source),
                                         style: const TextStyle(
                                           color: AppTheme.primaryTeal,
                                           fontSize: 12,
@@ -618,7 +616,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Owner, ${lead.companyName ?? "Independent Client"}',
+                      '${(lead.designation ?? '').trim().isNotEmpty ? lead.designation!.trim() : 'Contact'}, ${lead.companyName ?? "Independent Client"}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppTheme.textSecondary,
@@ -664,12 +662,19 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          _buildDetailRow(
+            'Designation',
+            (lead.designation ?? '').trim().isNotEmpty
+                ? lead.designation!.trim()
+                : '-',
+          ),
           _buildDetailRow('Phone', lead.phone),
           _buildDetailRow('Email', lead.email),
+          _buildSecondaryContactDetails(lead),
           _buildLocationDetail(lead),
           _buildDetailRow(
             'Source · campaign',
-            '${lead.source.replaceAll("_", " ").capitalizeFirst} · ${(lead.campaign ?? '').trim().isNotEmpty ? lead.campaign!.trim() : "Direct"}',
+            '${LeadSourceUtils.getLabel(lead.source)} · ${(lead.campaign ?? '').trim().isNotEmpty ? lead.campaign!.trim() : "Direct"}',
           ),
           _buildDetailRow(
             'Captured by',
@@ -699,6 +704,42 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                 ? lead.productInterest!.trim()
                 : '-',
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecondaryContactDetails(LeadModel lead) {
+    final name2 = (lead.contactName2 ?? '').trim();
+    final number2 = (lead.contactNumber2 ?? '').trim();
+    final desig2 = (lead.designation2 ?? '').trim();
+    if (name2.isEmpty && number2.isEmpty && desig2.isEmpty) {
+      return _buildDetailRow('Secondary contact', '-');
+    }
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Secondary Contact',
+            style: TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (name2.isNotEmpty) _buildDetailRow('Contact Name 2', name2),
+          if (desig2.isNotEmpty) _buildDetailRow('Designation 2', desig2),
+          if (number2.isNotEmpty) _buildDetailRow('Contact Number 2', number2),
         ],
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_constants.dart';
 import '../../../config/app_theme.dart';
@@ -300,8 +300,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
         };
 
         if (isEditing) {
-          if (_createdDateChanged)
+          if (_createdDateChanged) {
             payload['created_at'] = AppDateUtils.toLocalIsoString(_createdDate);
+          }
           final success = await Get.find<LeadController>().updateLead(
             widget.lead!.id,
             payload,
@@ -582,7 +583,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           ),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<String>(
-                            value: _selectedSource,
+                            initialValue: _selectedSource,
                             decoration: const InputDecoration(),
                             items: AppConstants.leadSources.map((s) {
                               return DropdownMenuItem(
@@ -593,8 +594,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                               );
                             }).toList(),
                             onChanged: (v) {
-                              if (v != null)
+                              if (v != null) {
                                 setState(() => _selectedSource = v);
+                              }
                             },
                           ),
                         ],
@@ -623,7 +625,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                                   ? _selectedBranchId
                                   : branchesList.first['id'];
                               return DropdownButtonFormField<String>(
-                                value: validValue,
+                                initialValue: validValue,
                                 decoration: const InputDecoration(),
                                 items: branchesList.map((b) {
                                   return DropdownMenuItem<String>(
@@ -632,8 +634,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                                   );
                                 }).toList(),
                                 onChanged: (v) {
-                                  if (v != null)
+                                  if (v != null) {
                                     setState(() => _selectedBranchId = v);
+                                  }
                                 },
                               );
                             },
@@ -800,7 +803,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                     Expanded(
                       flex: 2,
                       child: DropdownButtonFormField<String>(
-                        value: _nextFollowUpType,
+                        initialValue: _nextFollowUpType,
                         hint: const Text('Type'),
                         items: const [
                           DropdownMenuItem(
@@ -854,7 +857,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                         ),
                       ),
                       value: _createCustomer,
-                      activeColor: AppTheme.primaryTeal,
+                      activeThumbColor: AppTheme.primaryTeal,
                       onChanged: (v) => setState(() => _createCustomer = v),
                     ),
                   ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../config/app_constants.dart';
 import '../../../controllers/lead_controller.dart';
@@ -23,7 +23,9 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
   @override
   void initState() {
     super.initState();
-    _descriptionController = TextEditingController(text: widget.activity?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: widget.activity?.description ?? '',
+    );
     _selectedType = widget.activity?.type ?? 'call';
     if (!AppConstants.activityTypes.contains(_selectedType)) {
       _selectedType = 'note';
@@ -76,39 +78,59 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
                 children: [
                   Text(
                     isEditing ? 'Edit Activity' : 'Log Lead Activity',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  IconButton(icon: const Icon(Icons.close, size: 20), onPressed: () => Get.back()),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Get.back(),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Activity Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              const Text(
+                'Activity Type',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                value: _selectedType,
+                initialValue: _selectedType,
                 items: AppConstants.activityTypes.map((t) {
-                  return DropdownMenuItem(value: t, child: Text(t.replaceAll('_', ' ').toUpperCase()));
+                  return DropdownMenuItem(
+                    value: t,
+                    child: Text(t.replaceAll('_', ' ').toUpperCase()),
+                  );
                 }).toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _selectedType = v);
                 },
               ),
               const SizedBox(height: 16),
-              const Text('Activity Summary / Notes *', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              const Text(
+                'Activity Summary / Notes *',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descriptionController,
-                validator: (v) => Validators.required(v, message: 'Notes required'),
+                validator: (v) =>
+                    Validators.required(v, message: 'Notes required'),
                 maxLines: 4,
                 decoration: const InputDecoration(
-                  hintText: 'Enter details of call, site survey findings, or meeting discussion...',
+                  hintText:
+                      'Enter details of call, site survey findings, or meeting discussion...',
                 ),
               ),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+                  OutlinedButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('Cancel'),
+                  ),
                   const SizedBox(width: 12),
                   ElevatedButton(
                     onPressed: _submit,

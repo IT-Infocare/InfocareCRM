@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../config/app_theme.dart';
 import '../models/pagination_model.dart';
 import 'empty_state.dart';
@@ -83,14 +83,18 @@ class _DataTableShellState extends State<DataTableShell> {
                           controller: _horizontalController,
                           scrollDirection: Axis.horizontal,
                           child: ConstrainedBox(
-                            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                            constraints: BoxConstraints(
+                              minWidth: constraints.maxWidth,
+                            ),
                             child: DataTable(
                               columnSpacing: 24,
                               horizontalMargin: 20,
                               headingRowHeight: 44,
                               dataRowMinHeight: 52,
                               dataRowMaxHeight: 64,
-                              headingRowColor: WidgetStateProperty.all(AppTheme.background),
+                              headingRowColor: WidgetStateProperty.all(
+                                AppTheme.background,
+                              ),
                               headingTextStyle: const TextStyle(
                                 color: AppTheme.textSecondary,
                                 fontWeight: FontWeight.w600,
@@ -112,7 +116,8 @@ class _DataTableShellState extends State<DataTableShell> {
                 },
               ),
             ),
-          if (widget.pagination != null && widget.pagination!.totalPages > 1) ...[
+          if (widget.pagination != null &&
+              widget.pagination!.totalPages > 1) ...[
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -123,22 +128,34 @@ class _DataTableShellState extends State<DataTableShell> {
                     child: Text(
                       'Page ${widget.pagination!.page} of ${widget.pagination!.totalPages} (${widget.pagination!.totalItems} total items)',
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       OutlinedButton(
-                        onPressed: widget.pagination!.page > 1 && widget.onPageChanged != null
-                            ? () => widget.onPageChanged!(widget.pagination!.page - 1)
+                        onPressed:
+                            widget.pagination!.page > 1 &&
+                                widget.onPageChanged != null
+                            ? () => widget.onPageChanged!(
+                                widget.pagination!.page - 1,
+                              )
                             : null,
                         child: const Text('Previous'),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
-                        onPressed: widget.pagination!.page < widget.pagination!.totalPages && widget.onPageChanged != null
-                            ? () => widget.onPageChanged!(widget.pagination!.page + 1)
+                        onPressed:
+                            widget.pagination!.page <
+                                    widget.pagination!.totalPages &&
+                                widget.onPageChanged != null
+                            ? () => widget.onPageChanged!(
+                                widget.pagination!.page + 1,
+                              )
                             : null,
                         child: const Text('Next'),
                       ),

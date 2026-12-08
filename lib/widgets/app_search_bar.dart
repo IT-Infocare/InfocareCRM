@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../config/app_theme.dart';
 
 class AppSearchBar extends StatefulWidget {
@@ -52,10 +52,18 @@ class _AppSearchBarState extends State<AppSearchBar> {
           isDense: true,
           hintText: widget.hintText,
           hintStyle: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, size: 18, color: AppTheme.textSecondary),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 18,
+            color: AppTheme.textSecondary,
+          ),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 16, color: AppTheme.textMuted),
+                  icon: const Icon(
+                    Icons.clear,
+                    size: 16,
+                    color: AppTheme.textMuted,
+                  ),
                   onPressed: () {
                     _controller.clear();
                     widget.onChanged('');
