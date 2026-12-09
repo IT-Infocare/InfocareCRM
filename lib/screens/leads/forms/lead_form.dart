@@ -835,12 +835,13 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                 const SizedBox(height: 16),
 
                 if (!isEditing) ...[
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentTealBg,
+                  Material(
+                    color: AppTheme.accentTealBg,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppTheme.border),
+                      side: const BorderSide(color: AppTheme.border),
                     ),
+                    clipBehavior: Clip.antiAlias,
                     child: SwitchListTile(
                       title: const Text(
                         'Auto-create Customer Record',

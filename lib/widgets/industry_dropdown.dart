@@ -27,6 +27,7 @@ class IndustryDropdown extends StatelessWidget {
           .toList();
       final selected = options.any((i) => i.id == value) ? value : null;
       final dropdown = DropdownButtonFormField<String?>(
+        key: ValueKey(selected),
         initialValue: selected,
         isExpanded: true,
         decoration: const InputDecoration(hintText: 'Select industry'),

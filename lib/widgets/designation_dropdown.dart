@@ -30,6 +30,7 @@ class DesignationDropdown extends StatelessWidget {
       // Keep legacy free-text values selectable.
       if (current.isNotEmpty && !names.contains(current)) names.add(current);
       final dropdown = DropdownButtonFormField<String?>(
+        key: ValueKey(current),
         initialValue: current.isEmpty ? null : current,
         isExpanded: true,
         decoration: const InputDecoration(hintText: 'Select designation'),
