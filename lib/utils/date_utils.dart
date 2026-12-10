@@ -6,6 +6,18 @@ class AppDateUtils {
     return DateFormat(format).format(date);
   }
 
+  /// Displays a date in `DD MM YYYY` format for form inputs (e.g. `10 12 2026`).
+  static String formatFormDate(DateTime? date) {
+    if (date == null) return '-';
+    return DateFormat('dd MM yyyy').format(date.toLocal());
+  }
+
+  /// Displays a date + time in `DD MM YYYY hh:mm a` format for form inputs.
+  static String formatFormDateTime(DateTime? date) {
+    if (date == null) return '-';
+    return DateFormat('dd MM yyyy hh:mm a').format(date.toLocal());
+  }
+
   static String formatDateTime(
     DateTime? date, {
     String format = 'MMM dd, yyyy hh:mm a',

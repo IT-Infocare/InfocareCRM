@@ -6,7 +6,9 @@ import 'package:get/get.dart';
 import '../../../config/app_theme.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../../models/branch_model.dart';
+import '../../../utils/google_maps_utils.dart';
 import '../../../utils/validators.dart';
+import '../../../widgets/google_maps_picker_dialog.dart';
 
 class BranchFormDialog extends StatefulWidget {
   final BranchModel? branch;
@@ -813,11 +815,44 @@ class _BranchFormDialogState extends State<BranchFormDialog> {
                                 const SizedBox(height: 6),
                                 TextFormField(
                                   controller: _locationController,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     hintText: 'Dubai, UAE',
-                                    prefixIcon: Icon(
+                                    prefixIcon: const Icon(
                                       Icons.map_outlined,
                                       size: 18,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      tooltip:
+                                          'Select location from Google Maps',
+                                      icon: const Icon(
+                                        Icons.add_location_alt_outlined,
+                                        size: 18,
+                                        color: AppTheme.primaryTeal,
+                                      ),
+                                      onPressed: () async {
+                                        final picked =
+                                            await Get.dialog<
+                                              SelectedMapLocation
+                                            >(
+                                              GoogleMapsPickerDialog(
+                                                initialLocation:
+                                                    _locationController.text,
+                                              ),
+                                            );
+                                        if (picked == null || !mounted) return;
+                                        final val =
+                                            (picked.locationName ?? '')
+                                                .trim()
+                                                .isNotEmpty
+                                            ? picked.locationName!.trim()
+                                            : picked.formattedCoordinates;
+                                        if (val.isNotEmpty) {
+                                          setState(
+                                            () =>
+                                                _locationController.text = val,
+                                          );
+                                        }
+                                      },
                                     ),
                                   ),
                                 ),

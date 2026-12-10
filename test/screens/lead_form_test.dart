@@ -5,6 +5,7 @@ import 'package:infocare_crm/controllers/auth_controller.dart';
 import 'package:infocare_crm/controllers/lead_controller.dart';
 import 'package:infocare_crm/models/designation_model.dart';
 import 'package:infocare_crm/screens/leads/forms/lead_form.dart';
+import 'package:infocare_crm/utils/date_utils.dart';
 import '../helpers/fake_api.dart';
 
 void main() {
@@ -31,7 +32,7 @@ void main() {
   tearDown(Get.reset);
 
   testWidgets(
-    'LeadFormDialog renders Designation and Secondary Contact fields',
+    'LeadFormDialog renders Designation, Secondary Contact, DD MM YYYY date, and Google Maps picker',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 1400);
       tester.view.devicePixelRatio = 1.0;
@@ -50,7 +51,30 @@ void main() {
       expect(find.text('Contact Number 2'), findsOneWidget);
       expect(find.text('Designation 2'), findsOneWidget);
       expect(find.text('Created Date'), findsOneWidget);
+      expect(find.text(AppDateUtils.formatFormDate(DateTime.now())), findsOneWidget);
       expect(find.text('Next Follow-up'), findsOneWidget);
+      expect(find.text('Select from Google Maps'), findsOneWidget);
+
+      // Open Google Maps picker, paste a Google Maps URL, and confirm selection.
+      await tester.tap(find.text('Select from Google Maps'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Location from Google Maps'), findsOneWidget);
+
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              (w.decoration?.hintText?.contains('google.com/maps') ?? false),
+        ),
+        'https://www.google.com/maps/place/Al+Mirgab,+Sharjah/@25.390607,55.422953,17z',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Use This Location'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Al Mirgab, Sharjah'), findsOneWidget);
+      expect(find.text('25.390607, 55.422953'), findsOneWidget);
     },
   );
 }

@@ -5,6 +5,7 @@ import '../../config/app_theme.dart';
 import '../../controllers/report_controller.dart';
 import '../../models/analytics_snapshot.dart';
 import '../../utils/currency_utils.dart';
+import '../../utils/date_utils.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/app_sidebar.dart';
 import '../../widgets/charts.dart';
@@ -234,9 +235,8 @@ class _ReportFilterBar extends StatelessWidget {
     'Dec',
   ];
 
-  String _fmt(DateTime? d) => d == null
-      ? 'Any'
-      : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  String _fmt(DateTime? d) =>
+      d == null ? 'Any' : AppDateUtils.formatFormDate(d);
 
   Future<void> _pick(BuildContext context, bool isFrom) async {
     final now = DateTime.now();

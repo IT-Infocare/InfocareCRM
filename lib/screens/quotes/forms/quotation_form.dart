@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../config/app_theme.dart';
 import '../../../controllers/customer_controller.dart';
 import '../../../controllers/quotation_controller.dart';
+import '../../../utils/date_utils.dart';
 import '../../../utils/validators.dart';
 
 class QuotationFormDialog extends StatefulWidget {
@@ -343,7 +344,7 @@ class _QuotationFormDialogState extends State<QuotationFormDialog> {
                         color: AppTheme.primaryTeal,
                       ),
                       label: Text(
-                        '${_validUntil.day.toString().padLeft(2, '0')}/${_validUntil.month.toString().padLeft(2, '0')}/${_validUntil.year}',
+                        AppDateUtils.formatFormDate(_validUntil),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textPrimary,

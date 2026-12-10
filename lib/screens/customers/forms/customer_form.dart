@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import '../../../controllers/auth_controller.dart';
 import '../../../controllers/customer_controller.dart';
 import '../../../models/customer_model.dart';
+import '../../../utils/google_maps_utils.dart';
 import '../../../utils/validators.dart';
+import '../../../widgets/google_maps_picker_dialog.dart';
 import '../../../widgets/industry_dropdown.dart';
 
 class CustomerFormDialog extends StatefulWidget {
@@ -204,7 +206,69 @@ class _CustomerFormDialogState extends State<CustomerFormDialog> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                _field('Office Address / Emirate', _addressController),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Office Address / Emirate',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            final picked =
+                                await Get.dialog<SelectedMapLocation>(
+                                  GoogleMapsPickerDialog(
+                                    initialLocation: _addressController.text,
+                                  ),
+                                );
+                            if (picked == null || !mounted) return;
+                            final val =
+                                (picked.locationName ?? '').trim().isNotEmpty
+                                ? picked.locationName!.trim()
+                                : picked.formattedCoordinates;
+                            if (val.isNotEmpty) {
+                              setState(() => _addressController.text = val);
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(4),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.map_outlined,
+                                  size: 14,
+                                  color: Color(0xFF0F766E),
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Google Maps',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF0F766E),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(controller: _addressController),
+                  ],
+                ),
                 const SizedBox(height: 22),
                 _sectionTitle('Primary Contact'),
                 _pair(

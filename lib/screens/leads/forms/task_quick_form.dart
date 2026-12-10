@@ -131,7 +131,7 @@ class _TaskQuickFormDialogState extends State<TaskQuickFormDialog> {
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Icons.event_outlined, size: 18),
                   ),
-                  child: Text(AppDateUtils.formatFollowUp(_dueAt)),
+                  child: Text(AppDateUtils.formatFormDateTime(_dueAt)),
                 ),
               ),
               const SizedBox(height: 16),

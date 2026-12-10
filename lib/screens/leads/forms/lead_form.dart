@@ -7,8 +7,10 @@ import '../../../controllers/lead_controller.dart';
 import '../../../controllers/settings_controller.dart';
 import '../../../models/lead_model.dart';
 import '../../../utils/date_utils.dart';
+import '../../../utils/google_maps_utils.dart';
 import '../../../utils/validators.dart';
 import '../../../widgets/designation_dropdown.dart';
+import '../../../widgets/google_maps_picker_dialog.dart';
 import '../../../widgets/industry_dropdown.dart';
 
 class LeadFormDialog extends StatefulWidget {
@@ -224,6 +226,24 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
     });
   }
 
+  Future<void> _pickLocationFromGoogleMaps() async {
+    final result = await Get.dialog<SelectedMapLocation>(
+      GoogleMapsPickerDialog(
+        initialLocation: _locationController.text,
+        initialCoordinates: _coordinatesController.text,
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if ((result.locationName ?? '').trim().isNotEmpty) {
+        _locationController.text = result.locationName!.trim();
+      }
+      if (result.hasCoordinates) {
+        _coordinatesController.text = result.formattedCoordinates;
+      }
+    });
+  }
+
   Future<void> _submit() async {
     if (_isSubmitting) return;
 
@@ -248,13 +268,12 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
         final coordText = _coordinatesController.text.trim();
         final locText = _locationController.text.trim();
 
-        final coordRegex = RegExp(r'(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)');
-        final matchCoord = coordRegex.firstMatch(
-          coordText.isNotEmpty ? coordText : locText,
-        );
-        if (matchCoord != null) {
-          parsedLat = double.tryParse(matchCoord.group(1)!);
-          parsedLng = double.tryParse(matchCoord.group(2)!);
+        final parsedMap =
+            GoogleMapsUtils.parseLocationInput(coordText) ??
+            GoogleMapsUtils.parseLocationInput(locText);
+        if (parsedMap != null && parsedMap.hasCoordinates) {
+          parsedLat = parsedMap.latitude;
+          parsedLng = parsedMap.longitude;
         }
 
         final payload = <String, dynamic>{
@@ -528,15 +547,54 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _coordinatesController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText: 'e.g. 25.390607, 55.422953',
-                              prefixIcon: Icon(Icons.gps_fixed, size: 18),
+                              prefixIcon: const Icon(Icons.gps_fixed, size: 18),
+                              suffixIcon: IconButton(
+                                tooltip: 'Select location from Google Maps',
+                                icon: const Icon(
+                                  Icons.add_location_alt_outlined,
+                                  size: 18,
+                                  color: AppTheme.primaryTeal,
+                                ),
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : _pickLocationFromGoogleMaps,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: _isSubmitting
+                        ? null
+                        : _pickLocationFromGoogleMaps,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.primaryTeal,
+                      side: const BorderSide(color: AppTheme.primaryTeal),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.map_outlined, size: 16),
+                    label: const Text(
+                      'Select from Google Maps',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
 
@@ -753,9 +811,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
                     ),
-                    child: Text(
-                      '${_createdDate.year}-${_createdDate.month.toString().padLeft(2, '0')}-${_createdDate.day.toString().padLeft(2, '0')}',
-                    ),
+                    child: Text(AppDateUtils.formatFormDate(_createdDate)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -794,7 +850,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           child: Text(
                             _nextFollowUpAt == null
                                 ? 'Not scheduled'
-                                : AppDateUtils.formatFollowUp(_nextFollowUpAt!),
+                                : AppDateUtils.formatFormDateTime(
+                                    _nextFollowUpAt!,
+                                  ),
                           ),
                         ),
                       ),
