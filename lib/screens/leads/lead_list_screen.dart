@@ -216,6 +216,18 @@ class _LeadListScreenState extends State<LeadListScreen> {
                                     ),
                                   ),
                                   DataCell(
+                                    Text(
+                                      AppDateUtils.formatFormDate(
+                                        lead.createdAt,
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
                                     SizedBox(
                                       width: 240,
                                       child: Text(
@@ -333,6 +345,7 @@ class _LeadListScreenState extends State<LeadListScreen> {
                                   controller.fetchLeads(page: page),
                               columns: const [
                                 DataColumn(label: Text('LEAD / COMPANY')),
+                                DataColumn(label: Text('CREATED DATE')),
                                 DataColumn(label: Text('REQUIREMENT')),
                                 DataColumn(label: Text('INDUSTRY')),
                                 DataColumn(label: Text('SOURCE')),
