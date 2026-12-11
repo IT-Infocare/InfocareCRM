@@ -94,12 +94,18 @@ class DashboardOverviewData {
 
 class DashboardService {
   /// Overdue / today / upcoming reminders (tasks + lead follow-ups).
-  Future<ApiResponse<FollowUpsData>> getFollowUps({int limit = 100}) {
+  Future<ApiResponse<FollowUpsData>> getFollowUps({
+    int limit = 100,
+    String? branch,
+    bool mine = false,
+  }) {
     return _apiService.get<FollowUpsData>(
       ApiEndpoints.dashboardFollowUps,
       queryParameters: {
         'tz_offset_minutes': DateTime.now().timeZoneOffset.inMinutes,
         'limit': limit,
+        if (branch != null && branch.isNotEmpty) 'branch': branch,
+        if (mine) 'mine': 'true',
       },
       fromJson: (json) => FollowUpsData.fromJson(json as Map<String, dynamic>),
     );

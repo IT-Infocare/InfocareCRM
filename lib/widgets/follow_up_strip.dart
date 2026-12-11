@@ -4,16 +4,28 @@ import '../config/app_routes.dart';
 import '../config/app_theme.dart';
 import '../controllers/follow_up_controller.dart';
 
-/// Dashboard strip showing overdue / due-today follow-up counts.
+/// Dashboard strip showing the user's due-today / upcoming / overdue follow-up counts.
 class FollowUpStrip extends StatelessWidget {
   const FollowUpStrip({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final c = Get.put(FollowUpController());
+    final c =
+        Get.isRegistered<FollowUpController>(
+          tag: FollowUpController.dashboardTag,
+        )
+        ? Get.find<FollowUpController>(tag: FollowUpController.dashboardTag)
+        : Get.put(
+            FollowUpController(initialMineOnly: true),
+            tag: FollowUpController.dashboardTag,
+          );
     return Obx(() {
-      if (c.isLoading.value) return const SizedBox.shrink();
-      if (c.errorMessage.value.isNotEmpty) return const SizedBox.shrink();
+      if (c.isLoading.value && c.data.value.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      if (c.errorMessage.value.isNotEmpty && c.data.value.isEmpty) {
+        return const SizedBox.shrink();
+      }
       final d = c.data.value;
       return Container(
         margin: const EdgeInsets.only(bottom: 20),
@@ -29,13 +41,13 @@ class FollowUpStrip extends StatelessWidget {
           runSpacing: 8,
           children: [
             const Icon(Icons.event_note_outlined, color: AppTheme.primaryTeal),
-            const Text(
-              'Follow-ups',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              c.mineOnly.value ? 'My Follow-ups' : 'Team Follow-ups',
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            _chip('${d.overdue.length} overdue', Colors.redAccent),
             _chip('${d.today.length} due today', AppTheme.primaryTeal),
             _chip('${d.upcoming.length} upcoming', AppTheme.textSecondary),
+            _chip('${d.overdue.length} overdue', Colors.redAccent),
             TextButton(
               onPressed: () => Get.toNamed(AppRoutes.calendar),
               child: const Text('Open calendar'),

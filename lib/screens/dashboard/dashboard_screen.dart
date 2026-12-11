@@ -5,6 +5,7 @@ import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/dashboard_controller.dart';
+import '../../controllers/follow_up_controller.dart';
 import '../../utils/currency_utils.dart';
 import '../../utils/date_utils.dart';
 import '../../utils/lead_source_utils.dart';
@@ -12,6 +13,7 @@ import '../../utils/responsive_utils.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/app_sidebar.dart';
 import '../../widgets/follow_up_strip.dart';
+import '../../widgets/my_follow_ups_card.dart';
 import '../../widgets/stat_card.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -20,6 +22,15 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(DashboardController());
+    final followUpController =
+        Get.isRegistered<FollowUpController>(
+          tag: FollowUpController.dashboardTag,
+        )
+        ? Get.find<FollowUpController>(tag: FollowUpController.dashboardTag)
+        : Get.put(
+            FollowUpController(initialMineOnly: true),
+            tag: FollowUpController.dashboardTag,
+          );
 
     return Scaffold(
       body: Row(
@@ -170,25 +181,43 @@ class DashboardScreen extends StatelessWidget {
                                               ? 'All quotations up to date'
                                               : '${summary?.quotesAwaitingReply} require follow-up'),
                                   ),
-                                  StatCard(
-                                    title: 'Follow-ups Due Today',
-                                    value: '${summary?.followUpsDue ?? 0}',
-                                    icon: (summary?.followUpsDue ?? 0) > 0
-                                        ? Icons.alarm_outlined
-                                        : Icons.check_circle_outline,
-                                    accentColor:
-                                        (summary?.followUpsDue ?? 0) > 0
-                                        ? AppTheme.danger
-                                        : AppTheme.success,
-                                    subtitle:
-                                        summary
-                                                ?.followUpsSubtitle
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? summary!.followUpsSubtitle
-                                        : ((summary?.followUpsDue ?? 0) == 0
-                                              ? 'All follow-ups completed'
-                                              : '${summary?.followUpsDue} action required today'),
+                                  Builder(
+                                    builder: (_) {
+                                      final fuData =
+                                          followUpController.data.value;
+                                      final fuReady =
+                                          !followUpController.isLoading.value;
+                                      final dueToday = fuReady
+                                          ? fuData.today.length
+                                          : (summary?.followUpsDue ?? 0);
+                                      final upcomingCount =
+                                          fuData.upcoming.length;
+                                      final subtitle = fuReady
+                                          ? (dueToday > 0
+                                                ? '$dueToday due today${upcomingCount > 0 ? ' • $upcomingCount upcoming' : ''}'
+                                                : (upcomingCount > 0
+                                                      ? '$upcomingCount upcoming'
+                                                      : 'All follow-ups completed'))
+                                          : (summary
+                                                    ?.followUpsSubtitle
+                                                    ?.isNotEmpty ==
+                                                true
+                                            ? summary!.followUpsSubtitle
+                                            : ((summary?.followUpsDue ?? 0) == 0
+                                                  ? 'All follow-ups completed'
+                                                  : '${summary?.followUpsDue} action required today'));
+                                      return StatCard(
+                                        title: 'Follow-ups Due Today',
+                                        value: '$dueToday',
+                                        icon: dueToday > 0
+                                            ? Icons.alarm_outlined
+                                            : Icons.check_circle_outline,
+                                        accentColor: dueToday > 0
+                                            ? AppTheme.danger
+                                            : AppTheme.success,
+                                        subtitle: subtitle,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
@@ -325,158 +354,7 @@ class DashboardScreen extends StatelessWidget {
                                     ),
                                   );
 
-                                  final followUpsCard = Container(
-                                    padding: const EdgeInsets.all(20),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.surface,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppTheme.border,
-                                      ),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const Text(
-                                              "Today's Action Follow-ups",
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppTheme.textPrimary,
-                                              ),
-                                            ),
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Get.toNamed(AppRoutes.tasks),
-                                              child: const Text(
-                                                'View All Tasks',
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12),
-                                        if (controller.todayFollowUps.isEmpty)
-                                          const Padding(
-                                            padding: EdgeInsets.all(24),
-                                            child: Center(
-                                              child: Text(
-                                                'No follow-ups due today',
-                                              ),
-                                            ),
-                                          )
-                                        else
-                                          ListView.separated(
-                                            shrinkWrap: true,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemCount: controller
-                                                .todayFollowUps
-                                                .length,
-                                            separatorBuilder: (_, __) =>
-                                                const Divider(height: 16),
-                                            itemBuilder: (context, index) {
-                                              final task = controller
-                                                  .todayFollowUps[index];
-                                              return ListTile(
-                                                contentPadding: EdgeInsets.zero,
-                                                leading: CircleAvatar(
-                                                  backgroundColor:
-                                                      task.priority == 'high'
-                                                      ? AppTheme.danger
-                                                            .withValues(
-                                                              alpha: 0.1,
-                                                            )
-                                                      : AppTheme.warning
-                                                            .withValues(
-                                                              alpha: 0.1,
-                                                            ),
-                                                  child: Icon(
-                                                    Icons.task_alt,
-                                                    color:
-                                                        task.priority == 'high'
-                                                        ? AppTheme.danger
-                                                        : AppTheme.warning,
-                                                    size: 20,
-                                                  ),
-                                                ),
-                                                title: Text(
-                                                  task.title,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                                subtitle: Text(
-                                                  'Related to: ${task.relatedToTitle ?? "Lead"} • Assigned: ${task.assignedUserName}',
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    color:
-                                                        AppTheme.textSecondary,
-                                                  ),
-                                                ),
-                                                trailing: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.end,
-                                                  children: [
-                                                    Text(
-                                                      AppDateUtils.formatDateTime(
-                                                        task.dueDate,
-                                                        format: 'hh:mm a',
-                                                      ),
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color: AppTheme
-                                                            .textPrimary,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 2),
-                                                    Container(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 6,
-                                                            vertical: 2,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: AppTheme
-                                                            .accentTealBg,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              4,
-                                                            ),
-                                                      ),
-                                                      child: Text(
-                                                        task.priority
-                                                            .toUpperCase(),
-                                                        style: const TextStyle(
-                                                          fontSize: 10,
-                                                          color: AppTheme
-                                                              .primaryTeal,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                      ],
-                                    ),
-                                  );
+                                  const followUpsCard = MyFollowUpsCard();
 
                                   if (isDesktop) {
                                     return Row(
