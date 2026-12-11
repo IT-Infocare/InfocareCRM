@@ -37,10 +37,13 @@ class _DesignationFormDialogState extends State<DesignationFormDialog> {
     final DesignationModel? result = await AuthController.to.createDesignation({
       'name': name,
       'is_active': true,
-    });
+    }, showSnackbar: false);
     if (!mounted) return;
     setState(() => _saving = false);
-    if (result != null) Navigator.of(context).pop(result);
+    if (result != null) {
+      Navigator.of(context).pop(result);
+      Get.snackbar('Success', 'Designation created successfully');
+    }
   }
 
   @override

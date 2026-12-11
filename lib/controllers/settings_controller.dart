@@ -242,13 +242,19 @@ class SettingsController extends GetxController {
     return true;
   }
 
-  Future<bool> updateIndustry(String id, Map<String, dynamic> payload) async {
+  Future<bool> updateIndustry(
+    String id,
+    Map<String, dynamic> payload, {
+    bool showSnackbar = true,
+  }) async {
     final res = await _settingsService.updateIndustry(id, payload);
     if (res.success && res.data != null) {
       _setIndustries(
         industries.map((i) => i.id == id ? res.data! : i).toList(),
       );
-      Get.snackbar('Success', 'Industry updated successfully');
+      if (showSnackbar) {
+        Get.snackbar('Success', 'Industry updated successfully');
+      }
       return true;
     }
     Get.snackbar('Error', res.message ?? 'Failed to update industry');

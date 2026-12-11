@@ -92,9 +92,9 @@ void main() {
 
       // Verify Created Date is displayed in header tiles
       expect(find.text('Created Date'), findsOneWidget);
-      expect(find.text('Oct 23, 2026'), findsOneWidget);
+      expect(find.text('23.10.2026'), findsOneWidget);
       expect(find.text('Valid Until'), findsOneWidget);
-      expect(find.text('Nov 06, 2026'), findsOneWidget);
+      expect(find.text('06.11.2026'), findsOneWidget);
 
       // Tap "Preview PDF" button
       final previewButton = find.text('Preview PDF');
@@ -141,7 +141,7 @@ void main() {
       // Verify CREATED DATE column header is present
       expect(find.text('CREATED DATE'), findsOneWidget);
       // Verify formatted date is present in the table row
-      expect(find.text('Oct 23, 2026'), findsOneWidget);
+      expect(find.text('23.10.2026'), findsOneWidget);
     },
   );
 }

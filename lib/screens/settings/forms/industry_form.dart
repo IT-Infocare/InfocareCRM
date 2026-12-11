@@ -59,11 +59,16 @@ class _IndustryFormDialogState extends State<IndustryFormDialog> {
       final ok = await Get.find<SettingsController>().updateIndustry(
         widget.industry!.id,
         payload,
+        showSnackbar: false,
       );
       if (ok) result = widget.industry;
     } else {
       // Works outside Settings too (normal users add industries from the lead/customer forms).
-      result = await AuthController.to.createIndustry(payload);
+      // Pop the dialog before showing the snackbar so Get.snackbar's route doesn't collide with Navigator.pop.
+      result = await AuthController.to.createIndustry(
+        payload,
+        showSnackbar: false,
+      );
       if (result != null && Get.isRegistered<SettingsController>()) {
         Get.find<SettingsController>().industries.assignAll(
           AuthController.to.industries,
@@ -72,7 +77,15 @@ class _IndustryFormDialogState extends State<IndustryFormDialog> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    if (result != null) Navigator.of(context).pop(result);
+    if (result != null) {
+      Navigator.of(context).pop(result);
+      Get.snackbar(
+        'Success',
+        _isEditing
+            ? 'Industry updated successfully'
+            : 'Industry created successfully',
+      );
+    }
   }
 
   @override

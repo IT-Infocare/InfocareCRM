@@ -4,18 +4,23 @@ import 'package:infocare_crm/utils/google_maps_utils.dart';
 
 void main() {
   group('AppDateUtils form formatting', () {
-    test('formatFormDate formats as DD MM YYYY', () {
-      expect(AppDateUtils.formatFormDate(DateTime(2026, 12, 10)), '10 12 2026');
-      expect(AppDateUtils.formatFormDate(DateTime(2026, 1, 5)), '05 01 2026');
+    test('formatFormDate formats as DD.MM.YYYY', () {
+      expect(AppDateUtils.formatFormDate(DateTime(2026, 12, 10)), '10.12.2026');
+      expect(AppDateUtils.formatFormDate(DateTime(2026, 1, 5)), '05.01.2026');
       expect(AppDateUtils.formatFormDate(null), '-');
     });
 
-    test('formatFormDateTime formats as DD MM YYYY hh:mm a', () {
+    test('formatFormDateTime formats as DD.MM.YYYY hh:mm a', () {
       expect(
         AppDateUtils.formatFormDateTime(DateTime(2026, 12, 10, 14, 30)),
-        '10 12 2026 02:30 PM',
+        '10.12.2026 02:30 PM',
       );
       expect(AppDateUtils.formatFormDateTime(null), '-');
+    });
+
+    test('formatDate defaults to DD.MM.YYYY', () {
+      expect(AppDateUtils.formatDate(DateTime(2026, 10, 23)), '23.10.2026');
+      expect(AppDateUtils.formatDate(null), '-');
     });
   });
 

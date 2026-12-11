@@ -92,13 +92,18 @@ class LeadModel {
 
   String get displayLocation {
     final hasCoords = latitude != null && longitude != null;
-    final hasName = location != null && location!.trim().isNotEmpty;
+    final trimmed = (location ?? '').trim();
+    final hasName = trimmed.isNotEmpty;
 
     if (hasName && hasCoords) {
-      return '${location!.trim()} (${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)})';
+      final isRawCoords = RegExp(
+        r'^-?\d{1,3}\.\d+[,\s]+-?\d{1,3}\.\d+$',
+      ).hasMatch(trimmed);
+      if (isRawCoords) return trimmed;
+      return '$trimmed (${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)})';
     }
     if (hasName) {
-      return location!.trim();
+      return trimmed;
     }
     if (hasCoords) {
       return '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}';

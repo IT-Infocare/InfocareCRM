@@ -684,7 +684,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                   : ((lead.ownerName ?? '').trim().isNotEmpty
                         ? lead.ownerName!.trim()
                         : 'System'),
-              AppDateUtils.formatDateTime(lead.createdAt, format: "dd MMM"),
+              AppDateUtils.formatDate(lead.createdAt),
             ].join(', '),
           ),
           _buildDetailRow(
@@ -978,7 +978,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                             Row(
                               children: [
                                 Text(
-                                  '${AppDateUtils.formatDateTime(act.createdAt, format: "dd MMM")} · ${act.createdBy}',
+                                  '${AppDateUtils.formatDate(act.createdAt)} · ${act.createdBy}',
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: AppTheme.textMuted,

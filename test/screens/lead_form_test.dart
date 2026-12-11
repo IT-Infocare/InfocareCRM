@@ -32,7 +32,7 @@ void main() {
   tearDown(Get.reset);
 
   testWidgets(
-    'LeadFormDialog renders Designation, Secondary Contact, DD MM YYYY date, and Google Maps picker',
+    'LeadFormDialog renders Designation, Secondary Contact, DD.MM.YYYY date, and Google Maps picker',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 1400);
       tester.view.devicePixelRatio = 1.0;
@@ -77,4 +77,59 @@ void main() {
       expect(find.text('25.390607, 55.422953'), findsOneWidget);
     },
   );
+
+  testWidgets('IndustryFormDialog creates industry and closes cleanly', (
+    tester,
+  ) async {
+    Get.reset();
+    final adapter = FakeAdapter()
+      ..on('GET /branches', [])
+      ..on('GET /industries', [])
+      ..on('GET /designations', [])
+      ..on('POST /industries', {
+        'id': 'ind_1',
+        'code': 'HOSP',
+        'name': 'Hospitality',
+        'is_active': true,
+      });
+    Get.put(makeApi(adapter));
+    Get.put(AuthController());
+    Get.put(LeadController());
+
+    tester.view.physicalSize = const Size(1280, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const GetMaterialApp(home: Scaffold(body: LeadFormDialog())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Add new industry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Industry'), findsOneWidget);
+
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.hintText == 'e.g. HOSP',
+      ),
+      'HOSP',
+    );
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.hintText == 'e.g. Hospitality',
+      ),
+      'Hospitality',
+    );
+    await tester.tap(find.text('Save Industry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Industry'), findsNothing);
+    expect(find.text('Hospitality (HOSP)'), findsOneWidget);
+
+    // Let GetX snackbar auto-dismiss timer finish cleanly.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
 }

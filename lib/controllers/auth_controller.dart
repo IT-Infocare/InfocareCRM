@@ -153,13 +153,18 @@ class AuthController extends GetxController {
   }
 
   /// Creates an industry (available to every logged-in user) and returns it.
-  Future<IndustryModel?> createIndustry(Map<String, dynamic> payload) async {
+  Future<IndustryModel?> createIndustry(
+    Map<String, dynamic> payload, {
+    bool showSnackbar = true,
+  }) async {
     final res = await _settingsService.createIndustry(payload);
     if (res.success && res.data != null) {
       final list = [...industries, res.data!]
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       industries.assignAll(list);
-      Get.snackbar('Success', 'Industry created successfully');
+      if (showSnackbar) {
+        Get.snackbar('Success', 'Industry created successfully');
+      }
       return res.data;
     }
     Get.snackbar('Error', res.message ?? 'Failed to create industry');
@@ -194,14 +199,17 @@ class AuthController extends GetxController {
 
   /// Creates a designation (available to every logged-in user) and returns it.
   Future<DesignationModel?> createDesignation(
-    Map<String, dynamic> payload,
-  ) async {
+    Map<String, dynamic> payload, {
+    bool showSnackbar = true,
+  }) async {
     final res = await _designationService.createDesignation(payload);
     if (res.success && res.data != null) {
       final list = [...designations, res.data!]
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       designations.assignAll(list);
-      Get.snackbar('Success', 'Designation created successfully');
+      if (showSnackbar) {
+        Get.snackbar('Success', 'Designation created successfully');
+      }
       return res.data;
     }
     Get.snackbar('Error', res.message ?? 'Failed to create designation');

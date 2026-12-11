@@ -154,22 +154,24 @@ class _LeadListScreenState extends State<LeadListScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        Text(
-                                          lead.contactName,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            color: AppTheme.textPrimary,
-                                          ),
-                                        ),
                                         if (lead.companyName != null &&
-                                            lead.companyName!.isNotEmpty)
+                                            lead.companyName!.trim().isNotEmpty)
                                           Text(
-                                            lead.companyName!,
+                                            lead.companyName!.trim(),
                                             style: const TextStyle(
                                               fontSize: 12,
+                                              fontWeight: FontWeight.w500,
                                               color: AppTheme.textSecondary,
                                             ),
                                           ),
+                                        Text(
+                                          lead.contactName,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.textPrimary,
+                                          ),
+                                        ),
                                         if (lead.hasLocation) ...[
                                           const SizedBox(height: 3),
                                           Tooltip(
@@ -264,7 +266,7 @@ class _LeadListScreenState extends State<LeadListScreen> {
                                     Text(
                                       lead.nextFollowUpAt == null
                                           ? '-'
-                                          : '${AppDateUtils.formatDateTime(lead.nextFollowUpAt, format: 'dd MMM, hh:mm a')}${(lead.nextFollowUpType ?? '').isNotEmpty ? ' (${lead.nextFollowUpType})' : ''}',
+                                          : '${AppDateUtils.formatDateTime(lead.nextFollowUpAt, format: 'dd.MM.yyyy, hh:mm a')}${(lead.nextFollowUpType ?? '').isNotEmpty ? ' (${lead.nextFollowUpType})' : ''}',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color:
@@ -344,7 +346,7 @@ class _LeadListScreenState extends State<LeadListScreen> {
                               onPageChanged: (page) =>
                                   controller.fetchLeads(page: page),
                               columns: const [
-                                DataColumn(label: Text('LEAD / COMPANY')),
+                                DataColumn(label: Text('COMPANY / LEAD')),
                                 DataColumn(label: Text('CREATED DATE')),
                                 DataColumn(label: Text('REQUIREMENT')),
                                 DataColumn(label: Text('INDUSTRY')),

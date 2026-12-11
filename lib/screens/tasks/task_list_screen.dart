@@ -74,7 +74,7 @@ class TaskListScreen extends StatelessWidget {
                                     Text(
                                       AppDateUtils.formatDateTime(
                                         t.dueDate,
-                                        format: 'MMM dd, hh:mm a',
+                                        format: 'dd.MM.yyyy, hh:mm a',
                                       ),
                                     ),
                                   ),
