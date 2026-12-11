@@ -8,9 +8,11 @@ import '../models/pagination_model.dart';
 import '../services/api_service.dart';
 import '../services/customer_service.dart';
 import '../services/lead_service.dart';
+import '../utils/date_utils.dart';
 import '../utils/lead_stage_utils.dart';
 import '../utils/permission_utils.dart';
 import 'auth_controller.dart';
+import 'follow_up_controller.dart';
 import 'pipeline_controller.dart';
 
 class LeadController extends GetxController {
@@ -266,50 +268,207 @@ class LeadController extends GetxController {
     return true;
   }
 
-  Future<void> addActivity(
+  String? _currentUserDisplayName() {
+    if (!Get.isRegistered<AuthController>()) return null;
+    final u = AuthController.to.currentUser.value;
+    if (u == null) return null;
+    if (u.name.trim().isNotEmpty) return u.name.trim();
+    if (u.username.trim().isNotEmpty) return u.username.trim();
+    return null;
+  }
+
+  void _refreshFollowUpControllers() {
+    if (Get.isRegistered<FollowUpController>(
+      tag: FollowUpController.dashboardTag,
+    )) {
+      Get.find<FollowUpController>(tag: FollowUpController.dashboardTag).load();
+    }
+    if (Get.isRegistered<FollowUpController>()) {
+      Get.find<FollowUpController>().load();
+    }
+  }
+
+  Future<bool> addActivity(
     String leadId,
     String type,
-    String description,
-  ) async {
-    final res = await _leadService.addActivity(leadId, type, description);
+    String description, {
+    bool isCompleted = false,
+  }) async {
+    final res = await _leadService.addActivity(
+      leadId,
+      type,
+      description,
+      isCompleted: isCompleted,
+      createdBy: _currentUserDisplayName(),
+    );
     if (res.success && res.data != null) {
       leadActivities.insert(0, res.data!);
+      return true;
     }
+    Get.snackbar('Error', res.message ?? 'Failed to log activity');
+    return false;
   }
 
   Future<bool> updateActivity(
     String leadId,
     String activityId,
     String type,
-    String description,
-  ) async {
+    String description, {
+    bool? isCompleted,
+    bool showSnackbar = true,
+  }) async {
     final res = await _leadService.updateActivity(
       leadId,
       activityId,
       type: type,
       description: description,
+      isCompleted: isCompleted,
+      createdBy: _currentUserDisplayName(),
     );
     if (res.success) {
       final idx = leadActivities.indexWhere((a) => a.id == activityId);
       if (idx != -1) {
-        leadActivities[idx] = leadActivities[idx].copyWith(
-          type: type,
-          description: description,
-        );
+        leadActivities[idx] =
+            res.data ??
+            leadActivities[idx].copyWith(
+              type: type,
+              description: description,
+              isCompleted: isCompleted,
+              completedAt: isCompleted == true ? DateTime.now() : null,
+              clearCompletedAt: isCompleted == false,
+            );
       } else if (res.data != null) {
         leadActivities.insert(0, res.data!);
       }
-      Get.snackbar(
-        'Success',
-        'Activity updated successfully',
-        backgroundColor: const Color(0xFF0F766E),
-        colorText: Colors.white,
-      );
+      if (showSnackbar) {
+        Get.snackbar(
+          'Success',
+          isCompleted == true
+              ? 'Activity marked as completed'
+              : (isCompleted == false
+                    ? 'Activity marked as pending'
+                    : 'Activity updated successfully'),
+          backgroundColor: const Color(0xFF0F766E),
+          colorText: Colors.white,
+        );
+      }
       return true;
     } else {
       Get.snackbar('Error', res.message ?? 'Failed to update activity');
       return false;
     }
+  }
+
+  Future<bool> toggleActivityCompleted(
+    String leadId,
+    ActivityModel activity,
+  ) {
+    return updateActivity(
+      leadId,
+      activity.id,
+      activity.type,
+      activity.description,
+      isCompleted: !activity.isCompleted,
+    );
+  }
+
+  /// Marks the lead's current follow-up as completed (logging a completed activity)
+  /// and optionally schedules the next follow-up date, time, and type.
+  Future<bool> completeLeadFollowUp(
+    LeadModel lead, {
+    String? notes,
+    DateTime? nextFollowUpAt,
+    String? nextFollowUpType,
+    bool showSnackbar = true,
+  }) async {
+    final prevType = (lead.nextFollowUpType ?? 'call').trim().toLowerCase();
+    final activityType = prevType == 'visit' ? 'visit' : 'call';
+    final scheduledText = lead.nextFollowUpAt != null
+        ? ' (${AppDateUtils.formatFormDateTime(lead.nextFollowUpAt)})'
+        : '';
+    final cleanNotes = (notes ?? '').trim();
+    final summary =
+        'Completed ${activityType == 'visit' ? 'Visit' : 'Call'} follow-up$scheduledText${cleanNotes.isNotEmpty ? ' — $cleanNotes' : ''}';
+
+    final actRes = await _leadService.addActivity(
+      lead.id,
+      activityType,
+      summary,
+      isCompleted: true,
+      createdBy: _currentUserDisplayName(),
+    );
+    if (actRes.success && actRes.data != null) {
+      leadActivities.insert(0, actRes.data!);
+    }
+
+    final payload = <String, dynamic>{
+      'next_follow_up_at': nextFollowUpAt?.toUtc().toIso8601String(),
+      'next_follow_up_type': nextFollowUpAt != null
+          ? (nextFollowUpType ?? 'call')
+          : null,
+    };
+
+    final res = await _leadService.updateLead(lead.id, payload);
+    if (res.success && res.data != null) {
+      final updated = res.data!;
+      if (selectedLead.value?.id == lead.id) {
+        selectedLead.value = updated;
+      }
+      final idx = leads.indexWhere((l) => l.id == lead.id);
+      if (idx != -1) leads[idx] = updated;
+      _refreshFollowUpControllers();
+      if (showSnackbar) {
+        Get.snackbar(
+          'Follow-up Completed',
+          nextFollowUpAt != null
+              ? 'Marked completed & next follow-up scheduled for ${AppDateUtils.formatFormDateTime(nextFollowUpAt)}'
+              : 'Follow-up marked as completed',
+          backgroundColor: const Color(0xFF0F766E),
+          colorText: Colors.white,
+        );
+      }
+      return true;
+    }
+
+    if (showSnackbar) {
+      Get.snackbar('Error', res.message ?? 'Failed to complete follow-up');
+    }
+    return false;
+  }
+
+  /// Schedules or updates the lead's next follow-up date, time, and type.
+  Future<bool> scheduleLeadFollowUp(
+    LeadModel lead, {
+    required DateTime nextFollowUpAt,
+    required String nextFollowUpType,
+    bool showSnackbar = true,
+  }) async {
+    final res = await _leadService.updateLead(lead.id, {
+      'next_follow_up_at': nextFollowUpAt.toUtc().toIso8601String(),
+      'next_follow_up_type': nextFollowUpType,
+    });
+    if (res.success && res.data != null) {
+      final updated = res.data!;
+      if (selectedLead.value?.id == lead.id) {
+        selectedLead.value = updated;
+      }
+      final idx = leads.indexWhere((l) => l.id == lead.id);
+      if (idx != -1) leads[idx] = updated;
+      _refreshFollowUpControllers();
+      if (showSnackbar) {
+        Get.snackbar(
+          'Follow-up Scheduled',
+          'Next follow-up set for ${AppDateUtils.formatFormDateTime(nextFollowUpAt)}',
+          backgroundColor: const Color(0xFF0F766E),
+          colorText: Colors.white,
+        );
+      }
+      return true;
+    }
+    if (showSnackbar) {
+      Get.snackbar('Error', res.message ?? 'Failed to schedule follow-up');
+    }
+    return false;
   }
 
   Future<bool> deleteLead(String id) async {

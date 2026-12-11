@@ -19,6 +19,7 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _descriptionController;
   late String _selectedType;
+  late bool _isCompleted;
 
   @override
   void initState() {
@@ -30,6 +31,7 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
     if (!AppConstants.activityTypes.contains(_selectedType)) {
       _selectedType = 'note';
     }
+    _isCompleted = widget.activity?.isCompleted ?? false;
   }
 
   @override
@@ -40,21 +42,24 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
 
   void _submit() {
     if (_formKey.currentState!.validate()) {
+      final navigator = Navigator.of(context);
       if (widget.activity != null) {
         Get.find<LeadController>().updateActivity(
           widget.leadId,
           widget.activity!.id,
           _selectedType,
           _descriptionController.text.trim(),
+          isCompleted: _isCompleted,
         );
       } else {
         Get.find<LeadController>().addActivity(
           widget.leadId,
           _selectedType,
           _descriptionController.text.trim(),
+          isCompleted: _isCompleted,
         );
       }
-      Get.back();
+      navigator.pop();
     }
   }
 
@@ -123,7 +128,28 @@ class _ActivityFormDialogState extends State<ActivityFormDialog> {
                       'Enter details of call, site survey findings, or meeting discussion...',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () => setState(() => _isCompleted = !_isCompleted),
+                borderRadius: BorderRadius.circular(8),
+                child: Row(
+                  children: [
+                    Checkbox(
+                      value: _isCompleted,
+                      onChanged: (v) =>
+                          setState(() => _isCompleted = v ?? false),
+                    ),
+                    const Text(
+                      'Mark activity as completed',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

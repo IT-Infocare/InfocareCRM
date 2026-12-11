@@ -342,17 +342,22 @@ class LeadService {
   Future<ApiResponse<ActivityModel>> addActivity(
     String leadId,
     String type,
-    String description,
-  ) async {
+    String description, {
+    bool isCompleted = false,
+    String? createdBy,
+  }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 300));
+      final now = DateTime.now();
       final newAct = ActivityModel(
-        id: 'act_${DateTime.now().millisecondsSinceEpoch}',
+        id: 'act_${now.millisecondsSinceEpoch}',
         leadId: leadId,
         type: type,
         description: description,
-        createdBy: 'Logged User',
-        createdAt: DateTime.now(),
+        createdBy: createdBy ?? 'Logged User',
+        createdAt: now,
+        isCompleted: isCompleted,
+        completedAt: isCompleted ? now : null,
       );
       return ApiResponse<ActivityModel>(
         success: true,
@@ -363,7 +368,13 @@ class LeadService {
 
     return _apiService.post<ActivityModel>(
       ApiEndpoints.leadActivities(leadId),
-      data: {'type': type, 'description': description},
+      data: {
+        'type': type,
+        'description': description,
+        'is_completed': isCompleted,
+        if (createdBy != null && createdBy.trim().isNotEmpty)
+          'created_by': createdBy.trim(),
+      },
       fromJson: (json) => ActivityModel.fromJson(json as Map<String, dynamic>),
     );
   }
@@ -373,9 +384,12 @@ class LeadService {
     String activityId, {
     required String type,
     required String description,
+    bool? isCompleted,
+    String? createdBy,
   }) async {
     if (AppConfig.enableMockData) {
       await Future.delayed(const Duration(milliseconds: 200));
+      final done = isCompleted ?? false;
       return ApiResponse<ActivityModel>(
         success: true,
         message: 'Activity updated',
@@ -384,15 +398,23 @@ class LeadService {
           leadId: leadId,
           type: type,
           description: description,
-          createdBy: 'User',
+          createdBy: createdBy ?? 'User',
           createdAt: DateTime.now(),
+          isCompleted: done,
+          completedAt: done ? DateTime.now() : null,
         ),
       );
     }
 
     return _apiService.put<ActivityModel>(
       ApiEndpoints.leadActivityDetail(leadId, activityId),
-      data: {'type': type, 'description': description},
+      data: {
+        'type': type,
+        'description': description,
+        if (isCompleted != null) 'is_completed': isCompleted,
+        if (createdBy != null && createdBy.trim().isNotEmpty)
+          'created_by': createdBy.trim(),
+      },
       fromJson: (json) => ActivityModel.fromJson(json as Map<String, dynamic>),
     );
   }
