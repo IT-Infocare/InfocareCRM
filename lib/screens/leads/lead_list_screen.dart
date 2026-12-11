@@ -155,23 +155,34 @@ class _LeadListScreenState extends State<LeadListScreen> {
                                           MainAxisAlignment.center,
                                       children: [
                                         if (lead.companyName != null &&
-                                            lead.companyName!.trim().isNotEmpty)
+                                            lead.companyName!
+                                                .trim()
+                                                .isNotEmpty) ...[
                                           Text(
                                             lead.companyName!.trim(),
                                             style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppTheme.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            lead.contactName,
+                                            style: const TextStyle(
                                               fontSize: 12,
-                                              fontWeight: FontWeight.w500,
+                                              fontWeight: FontWeight.w400,
                                               color: AppTheme.textSecondary,
                                             ),
                                           ),
-                                        Text(
-                                          lead.contactName,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppTheme.textPrimary,
+                                        ] else
+                                          Text(
+                                            lead.contactName,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppTheme.textPrimary,
+                                            ),
                                           ),
-                                        ),
                                         if (lead.hasLocation) ...[
                                           const SizedBox(height: 3),
                                           Tooltip(
