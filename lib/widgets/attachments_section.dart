@@ -10,7 +10,7 @@ import '../utils/date_utils.dart';
 import '../utils/permission_utils.dart';
 import 'confirmation_dialog.dart';
 
-/// Attachments card for a lead or quotation: upload, list, download, delete.
+/// Attachments card for a lead or quotation: multi-file upload, list, open, download, delete.
 class AttachmentsSection extends StatefulWidget {
   final AttachmentParent parent;
   final String parentId;
@@ -49,22 +49,52 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
   }
 
   Future<void> _upload() async {
-    final err = await _c.pickAndUpload();
-    if (err != null) {
-      _toast(err);
-    } else if (!_c.isUploading.value) {
-      // pickAndUpload returns null for cancel too; success is reflected in the list.
+    final result = await _c.pickAndUpload();
+    if (result.cancelled) return;
+    if (result.errors.isEmpty) {
+      final count = result.uploadedCount;
+      _toast(
+        count == 1
+            ? 'Attachment uploaded successfully'
+            : '$count attachments uploaded successfully',
+        error: false,
+      );
+    } else if (result.uploadedCount > 0) {
+      _toast(
+        'Uploaded ${result.uploadedCount} file(s), but ${result.errors.length} failed: ${result.errors.first}',
+      );
+    } else {
+      _toast(result.errors.first);
     }
   }
 
-  Future<void> _download(AttachmentModel a) async {
-    final url = a.downloadUrl;
+  Future<void> _launchAttachment(
+    AttachmentModel a, {
+    required bool forceDownload,
+  }) async {
+    String? url = forceDownload
+        ? (a.downloadUrl ?? a.viewUrl)
+        : (a.viewUrl ?? a.downloadUrl);
+
+    // If URL is missing or close to expiring, fetch a fresh signed URL first.
+    if (url == null || url.isEmpty || !a.isUrlLikelyFresh) {
+      final refreshed = await _c.refreshAttachmentUrl(a);
+      url = forceDownload
+          ? (refreshed?.downloadUrl ?? refreshed?.viewUrl ?? url)
+          : (refreshed?.viewUrl ?? refreshed?.downloadUrl ?? url);
+    }
+
     if (url == null || url.isEmpty) {
-      _toast('Download link unavailable. Refresh and try again.');
+      _toast('File link unavailable. Refresh and try again.');
       return;
     }
-    final ok = await launchUrl(Uri.parse(url), webOnlyWindowName: '_blank');
-    if (!ok) _toast('Could not open the file');
+
+    final ok = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+    if (!ok) _toast('Could not open "${a.fileName}"');
   }
 
   Future<void> _confirmDelete(AttachmentModel a) async {
@@ -94,16 +124,19 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
     final canUpload = PermissionUtils.canUploadAttachments(user);
     final canDelete = PermissionUtils.canDeleteAttachments(user);
 
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
+    return Material(
+      color: AppTheme.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.border),
+        side: const BorderSide(color: AppTheme.border),
       ),
-      child: Obx(() {
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Obx(() {
         final loading = _c.isLoading.value;
         final uploading = _c.isUploading.value;
+        final progress = _c.uploadProgress.value;
         final error = _c.errorMessage.value;
         final items = _c.attachments.toList();
         return Column(
@@ -117,15 +150,24 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
                   color: AppTheme.primaryTeal,
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Attachments',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    items.isEmpty
+                        ? 'Attachments'
+                        : 'Attachments (${items.length})',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (canUpload)
                   OutlinedButton.icon(
                     onPressed: uploading ? null : _upload,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.primaryTeal,
+                      side: const BorderSide(color: AppTheme.primaryTeal),
+                    ),
                     icon: uploading
                         ? const SizedBox(
                             width: 14,
@@ -133,13 +175,17 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.upload_file, size: 18),
-                    label: Text(uploading ? 'Uploading...' : 'Upload'),
+                    label: Text(
+                      uploading
+                          ? (progress.isNotEmpty ? progress : 'Uploading...')
+                          : 'Upload Files',
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: 4),
             const Text(
-              'PDF, Office, CSV, TXT or image files up to 10 MB.',
+              'Select one or multiple PDF, Office, CSV, TXT or image files up to 10 MB each.',
               style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -174,18 +220,59 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
                 return ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.insert_drive_file_outlined),
-                  title: Text(a.fileName, overflow: TextOverflow.ellipsis),
+                  onTap: () => _launchAttachment(a, forceDownload: false),
+                  leading: const Icon(
+                    Icons.insert_drive_file_outlined,
+                    color: AppTheme.primaryTeal,
+                  ),
+                  title: Text(
+                    a.fileName,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.primaryTeal,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
                   subtitle: Text(
                     '${_size(a.fileSize)}${a.createdAt != null ? '  -  ${AppDateUtils.formatDateTime(a.createdAt)}' : ''}',
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        tooltip: 'Download',
-                        icon: const Icon(Icons.download_outlined, size: 20),
-                        onPressed: () => _download(a),
+                      TextButton.icon(
+                        onPressed: () =>
+                            _launchAttachment(a, forceDownload: false),
+                        icon: const Icon(
+                          Icons.open_in_new,
+                          size: 16,
+                          color: AppTheme.primaryTeal,
+                        ),
+                        label: const Text(
+                          'Open',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primaryTeal,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () =>
+                            _launchAttachment(a, forceDownload: true),
+                        icon: const Icon(
+                          Icons.download_outlined,
+                          size: 16,
+                          color: AppTheme.textPrimary,
+                        ),
+                        label: const Text(
+                          'Download',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
                       ),
                       if (canDelete)
                         deleting
@@ -214,7 +301,8 @@ class _AttachmentsSectionState extends State<AttachmentsSection> {
               }),
           ],
         );
-      }),
+        }),
+      ),
     );
   }
 }

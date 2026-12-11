@@ -4,6 +4,18 @@ import '../models/attachment_model.dart';
 import '../services/api_service.dart';
 import '../services/attachment_service.dart';
 
+class MultiUploadResult {
+  final int uploadedCount;
+  final List<String> errors;
+
+  const MultiUploadResult({
+    required this.uploadedCount,
+    required this.errors,
+  });
+
+  bool get cancelled => uploadedCount == 0 && errors.isEmpty;
+}
+
 /// Per-record attachments state. Create with `Get.put(..., tag: '<parent>-<id>')`.
 class AttachmentController extends GetxController {
   final AttachmentParent parent;
@@ -16,6 +28,7 @@ class AttachmentController extends GetxController {
 
   final RxBool isLoading = true.obs;
   final RxBool isUploading = false.obs;
+  final RxString uploadProgress = ''.obs;
   final RxString errorMessage = ''.obs;
   final RxList<AttachmentModel> attachments = <AttachmentModel>[].obs;
   final RxSet<String> deletingIds = <String>{}.obs;
@@ -38,35 +51,68 @@ class AttachmentController extends GetxController {
     isLoading.value = false;
   }
 
-  /// Opens the file picker and uploads the selection. Returns an error message or null.
-  Future<String?> pickAndUpload() async {
-    if (isUploading.value) return null;
+  /// Opens the file picker (multi-select enabled) and uploads all selected files.
+  Future<MultiUploadResult> pickAndUpload() async {
+    if (isUploading.value) {
+      return const MultiUploadResult(uploadedCount: 0, errors: []);
+    }
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: AttachmentService.allowedExtensions,
+      allowMultiple: true,
       withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final file = result.files.first;
-    final bytes = file.bytes;
-    if (bytes == null) return 'Could not read the selected file';
+    if (result == null || result.files.isEmpty) {
+      return const MultiUploadResult(uploadedCount: 0, errors: []);
+    }
 
     isUploading.value = true;
+    int uploaded = 0;
+    final errors = <String>[];
+    final total = result.files.length;
+
     try {
-      final res = await _service.upload(
-        parent,
-        parentId,
-        fileName: file.name,
-        bytes: bytes,
-      );
-      if (res.success) {
-        await load();
-        return null;
+      for (int i = 0; i < total; i++) {
+        final file = result.files[i];
+        uploadProgress.value = total > 1
+            ? 'Uploading ${i + 1} of $total...'
+            : 'Uploading...';
+        final bytes = file.bytes;
+        if (bytes == null) {
+          errors.add('${file.name}: could not read file');
+          continue;
+        }
+        final res = await _service.upload(
+          parent,
+          parentId,
+          fileName: file.name,
+          bytes: bytes,
+        );
+        if (res.success) {
+          uploaded++;
+        } else {
+          errors.add('${file.name}: ${res.message ?? 'Upload failed'}');
+        }
       }
-      return res.message ?? 'Upload failed';
+      if (uploaded > 0) {
+        await load();
+      }
+      return MultiUploadResult(uploadedCount: uploaded, errors: errors);
     } finally {
+      uploadProgress.value = '';
       isUploading.value = false;
     }
+  }
+
+  /// Fetches a fresh signed URL from the backend (used when the cached signed URL is missing/expired).
+  Future<AttachmentModel?> refreshAttachmentUrl(AttachmentModel a) async {
+    final res = await _service.refreshUrl(parent, parentId, a.id);
+    if (res.success && res.data != null) {
+      final idx = attachments.indexWhere((x) => x.id == a.id);
+      if (idx != -1) attachments[idx] = res.data!;
+      return res.data;
+    }
+    return null;
   }
 
   Future<String?> delete(AttachmentModel a) async {

@@ -5,7 +5,9 @@ class AttachmentModel {
   final String fileType;
   final int fileSize;
   final DateTime? createdAt;
+  final String? viewUrl;
   final String? downloadUrl;
+  final DateTime fetchedAt;
 
   AttachmentModel({
     required this.id,
@@ -13,8 +15,13 @@ class AttachmentModel {
     required this.fileType,
     required this.fileSize,
     this.createdAt,
+    this.viewUrl,
     this.downloadUrl,
-  });
+    DateTime? fetchedAt,
+  }) : fetchedAt = fetchedAt ?? DateTime.now();
+
+  bool get isUrlLikelyFresh =>
+      DateTime.now().difference(fetchedAt) < const Duration(minutes: 50);
 
   factory AttachmentModel.fromJson(Map<String, dynamic> json) {
     final size = json['file_size'];
@@ -26,7 +33,9 @@ class AttachmentModel {
       createdAt: DateTime.tryParse(
         json['created_at']?.toString() ?? '',
       )?.toLocal(),
+      viewUrl: json['view_url']?.toString(),
       downloadUrl: json['download_url']?.toString(),
+      fetchedAt: DateTime.now(),
     );
   }
 }

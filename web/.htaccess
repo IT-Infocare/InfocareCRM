@@ -46,8 +46,13 @@
     Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
   </FilesMatch>
 
-  # 3. Fonts and images: Long-term cache
-  <FilesMatch "\.(ttf|otf|woff|woff2|png|jpg|jpeg|svg|ico)$">
+  # 3. Fonts: Revalidate so newly tree-shaken MaterialIcons glyphs always load after deploy
+  <FilesMatch "\.(ttf|otf|woff|woff2)$">
+    Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+  </FilesMatch>
+
+  # 4. Images: Long-term cache
+  <FilesMatch "\.(png|jpg|jpeg|svg|ico)$">
     Header set Cache-Control "public, max-age=2592000, immutable"
   </FilesMatch>
 </IfModule>

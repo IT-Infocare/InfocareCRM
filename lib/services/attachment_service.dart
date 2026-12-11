@@ -162,6 +162,18 @@ class AttachmentService {
     );
   }
 
+  Future<ApiResponse<AttachmentModel>> refreshUrl(
+    AttachmentParent p,
+    String id,
+    String attachmentId,
+  ) {
+    return _api.get<AttachmentModel>(
+      '${_detail(p, id, attachmentId)}/url',
+      fromJson: (json) =>
+          AttachmentModel.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
   Future<ApiResponse<dynamic>> delete(
     AttachmentParent p,
     String id,
