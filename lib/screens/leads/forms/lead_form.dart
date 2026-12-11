@@ -124,7 +124,20 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
           _selectedBranchId = branches.first['id']!;
         }
       } else {
-        _selectedBranchId = branches.first['id']!;
+        // Default new leads to the currently active header/user branch so they
+        // appear immediately in the current Lead Inbox view.
+        final defaultBranch = Get.isRegistered<AuthController>()
+            ? AuthController.to.defaultBranchForNewRecord.trim().toLowerCase()
+            : '';
+        final matched = defaultBranch.isNotEmpty
+            ? branches.firstWhereOrNull(
+                (b) =>
+                    (b['code'] ?? '').toLowerCase() == defaultBranch ||
+                    (b['name'] ?? '').toLowerCase() == defaultBranch ||
+                    (b['id'] ?? '').toLowerCase() == defaultBranch,
+              )
+            : null;
+        _selectedBranchId = (matched ?? branches.first)['id']!;
       }
     }
   }

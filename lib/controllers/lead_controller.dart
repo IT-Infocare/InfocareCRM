@@ -9,6 +9,7 @@ import '../services/api_service.dart';
 import '../services/customer_service.dart';
 import '../services/lead_service.dart';
 import '../utils/lead_stage_utils.dart';
+import '../utils/permission_utils.dart';
 import 'auth_controller.dart';
 import 'pipeline_controller.dart';
 
@@ -70,6 +71,8 @@ class LeadController extends GetxController {
       if (res.success && res.data != null) {
         leads.assignAll(res.data!);
         pagination.value = res.pagination;
+      } else if (!res.success && res.message != null) {
+        debugPrint('[LeadController] fetchLeads failed: ${res.message}');
       }
     } finally {
       isLoading.value = false;
@@ -127,15 +130,45 @@ class LeadController extends GetxController {
       });
       if (custRes.success && custRes.data != null) {
         finalPayload['customer_id'] = custRes.data!.id;
+        finalPayload['company_id'] = custRes.data!.id;
       }
       finalPayload.remove('create_customer');
     }
 
     final res = await _leadService.createLead(finalPayload);
     if (res.success && res.data != null) {
-      leads.insert(0, res.data!);
-      fetchLeads();
+      final created = res.data!;
+      // Clear any active search/source/status filter that would hide the new lead.
+      if (searchQuery.value.isNotEmpty) searchQuery.value = '';
+      if (selectedSource.value != 'All' &&
+          selectedSource.value.toLowerCase() != created.source.toLowerCase()) {
+        selectedSource.value = 'All';
+      }
+      if (selectedStatus.value != 'All' &&
+          selectedStatus.value.toLowerCase() != created.status.toLowerCase()) {
+        selectedStatus.value = 'All';
+      }
+
+      // If a privileged user created a lead under a different branch than the
+      // active header filter, switch the filter so the new lead is visible.
+      bool switchedBranch = false;
+      if (Get.isRegistered<AuthController>()) {
+        final auth = AuthController.to;
+        final curBranch = auth.selectedBranch.value;
+        if (curBranch != 'All' &&
+            curBranch != AuthController.allMyBranches &&
+            curBranch.toLowerCase() != created.branch.toLowerCase() &&
+            PermissionUtils.canChangeBranchFilter(auth.currentUser.value)) {
+          auth.selectedBranch.value = created.branch;
+          switchedBranch = true;
+        }
+      }
+
+      leads.insert(0, created);
       Get.back();
+      if (!switchedBranch) {
+        await fetchLeads(page: 1);
+      }
       Get.snackbar('Success', 'Lead & Customer created successfully');
       return true;
     } else {
