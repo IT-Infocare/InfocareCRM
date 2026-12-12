@@ -35,7 +35,7 @@
   Header set Access-Control-Allow-Origin "*"
 
   # 1. HTML, application code bundle, and bootstrap: Never cache so updates are immediate
-  <FilesMatch "^(index\.html|flutter_bootstrap\.js|main\.dart\.js|flutter_service_worker\.js|version\.json)$">
+  <FilesMatch "^(index\.html|map_picker\.html|flutter_bootstrap\.js|main\.dart\.js|flutter_service_worker\.js|version\.json)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
     Header set Expires "0"

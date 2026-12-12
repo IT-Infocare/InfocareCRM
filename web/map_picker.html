@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Location</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    html, body, #map {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+    }
+    .map-hint {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .layer-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+      display: flex;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      border: 1px solid #cbd5e1;
+    }
+    .layer-toggle button {
+      border: none;
+      background: #ffffff;
+      color: #334155;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .layer-toggle button.active {
+      background: #0f766e;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="map-hint" id="hint">Click anywhere on the map or drag pin to select location</div>
+  <div class="layer-toggle">
+    <button id="btnStreet" class="active" type="button">Map</button>
+    <button id="btnSat" type="button">Satellite</button>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var channel = params.get('channel') || '';
+      var initLat = parseFloat(params.get('lat'));
+      var initLng = parseFloat(params.get('lng'));
+      var hasInit = !isNaN(initLat) && !isNaN(initLng);
+
+      var centerLat = hasInit ? initLat : 25.2048;
+      var centerLng = hasInit ? initLng : 55.2708;
+      var zoom = hasInit ? 16 : 10;
+
+      if (typeof L === 'undefined') {
+        document.getElementById('hint').textContent = 'Map tiles unavailable offline. Use Search or paste coordinates below.';
+        return;
+      }
+
+      var map = L.map('map', { zoomControl: true }).setView([centerLat, centerLng], zoom);
+
+      var streetLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        {
+          maxZoom: 20,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }
+      );
+
+      var osmFallback = L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }
+      );
+
+      var satImagery = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }
+      );
+
+      var satLabels = L.tileLayer(
+        'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19
+        }
+      );
+
+      var satGroup = L.layerGroup([satImagery, satLabels]);
+
+      var streetErrorCount = 0;
+      streetLayer.on('tileerror', function () {
+        streetErrorCount++;
+        if (streetErrorCount === 4 && map.hasLayer(streetLayer)) {
+          map.removeLayer(streetLayer);
+          osmFallback.addTo(map);
+        }
+      });
+
+      streetLayer.addTo(map);
+
+      var btnStreet = document.getElementById('btnStreet');
+      var btnSat = document.getElementById('btnSat');
+
+      btnStreet.addEventListener('click', function () {
+        if (map.hasLayer(satGroup)) map.removeLayer(satGroup);
+        if (!map.hasLayer(streetLayer) && !map.hasLayer(osmFallback)) {
+          streetLayer.addTo(map);
+        }
+        btnStreet.classList.add('active');
+        btnSat.classList.remove('active');
+      });
+
+      btnSat.addEventListener('click', function () {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        if (map.hasLayer(osmFallback)) map.removeLayer(osmFallback);
+        if (!map.hasLayer(satGroup)) satGroup.addTo(map);
+        btnSat.classList.add('active');
+        btnStreet.classList.remove('active');
+      });
+
+      var marker = null;
+
+      function emitPick(lat, lng) {
+        var roundedLat = Number(lat.toFixed(6));
+        var roundedLng = Number(lng.toFixed(6));
+        document.getElementById('hint').textContent =
+          'Pinned: ' + roundedLat.toFixed(6) + ', ' + roundedLng.toFixed(6) + ' (drag pin or click to adjust)';
+        try {
+          window.parent.postMessage(
+            {
+              type: 'crm-map-pick',
+              channel: channel,
+              lat: roundedLat,
+              lng: roundedLng
+            },
+            window.location.origin
+          );
+        } catch (e) {
+          window.parent.postMessage(
+            {
+              type: 'crm-map-pick',
+              channel: channel,
+              lat: roundedLat,
+              lng: roundedLng
+            },
+            '*'
+          );
+        }
+      }
+
+      function placeMarker(lat, lng, shouldEmit, shouldPan) {
+        if (marker) {
+          marker.setLatLng([lat, lng]);
+        } else {
+          marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+          marker.on('dragend', function (ev) {
+            var pos = ev.target.getLatLng();
+            emitPick(pos.lat, pos.lng);
+          });
+        }
+        if (shouldPan) {
+          map.setView([lat, lng], Math.max(map.getZoom(), 15), { animate: true });
+        }
+        if (shouldEmit) {
+          emitPick(lat, lng);
+        } else {
+          document.getElementById('hint').textContent =
+            'Pinned: ' + lat.toFixed(6) + ', ' + lng.toFixed(6) + ' (click map or drag pin to adjust)';
+        }
+      }
+
+      if (hasInit) {
+        placeMarker(initLat, initLng, false, false);
+      }
+
+      map.on('click', function (e) {
+        placeMarker(e.latlng.lat, e.latlng.lng, true, false);
+      });
+
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (!data || data.type !== 'crm-map-set') return;
+        if (channel && data.channel && data.channel !== channel) return;
+        var lat = parseFloat(data.lat);
+        var lng = parseFloat(data.lng);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          placeMarker(lat, lng, false, true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
