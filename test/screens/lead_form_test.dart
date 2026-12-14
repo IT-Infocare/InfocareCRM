@@ -47,6 +47,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Create New Lead'), findsOneWidget);
+      expect(find.text('Company Name *'), findsOneWidget);
+      expect(find.text('Contact Person *'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Company Name *')).dx,
+        lessThan(tester.getTopLeft(find.text('Contact Person *')).dx),
+      );
       expect(find.text('Designation'), findsOneWidget);
       expect(find.text('Secondary Contact (optional)'), findsOneWidget);
       expect(find.text('Contact Name 2'), findsOneWidget);

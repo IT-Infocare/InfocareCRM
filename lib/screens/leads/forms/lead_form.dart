@@ -298,7 +298,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
           'email': _emailController.text.trim(),
           'title': _requirementController.text.trim().isNotEmpty
               ? _requirementController.text.trim()
-              : '${_nameController.text.trim()} - Enquiry',
+              : '${_companyController.text.trim().isNotEmpty ? _companyController.text.trim() : _nameController.text.trim()} - Enquiry',
           'requirement': _requirementController.text.trim(),
           'location': locText.isNotEmpty
               ? locText
@@ -409,7 +409,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Contact Name *',
+                            'Company Name *',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
@@ -417,13 +417,13 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
-                            controller: _nameController,
+                            controller: _companyController,
                             validator: (v) => Validators.required(
                               v,
-                              message: 'Name is required',
+                              message: 'Company name is required',
                             ),
                             decoration: const InputDecoration(
-                              hintText: 'e.g. Ahmed Al Mansoori',
+                              hintText: 'e.g. Al Maya Trading LLC',
                             ),
                           ),
                         ],
@@ -435,7 +435,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Company Name',
+                            'Contact Person *',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
@@ -443,9 +443,13 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
-                            controller: _companyController,
+                            controller: _nameController,
+                            validator: (v) => Validators.required(
+                              v,
+                              message: 'Contact person is required',
+                            ),
                             decoration: const InputDecoration(
-                              hintText: 'e.g. Al Maya Trading LLC',
+                              hintText: 'e.g. Ahmed Al Mansoori',
                             ),
                           ),
                         ],
