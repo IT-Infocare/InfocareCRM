@@ -201,4 +201,253 @@ void main() {
     expect(leadCtrl.selectedLead.value?.nextFollowUpAt, isNotNull);
     expect(leadCtrl.selectedLead.value?.nextFollowUpType, 'call');
   });
+
+  testWidgets(
+    'NotCompletedFollowUpDialog logs not-completed activity and clears follow-up',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const leadId = '33333333-3333-4333-8333-333333333333';
+      final lead = LeadModel(
+        id: leadId,
+        contactName: 'Mr. Alex',
+        companyName: 'Test Automation',
+        phone: '+971 5255464664',
+        email: '',
+        source: 'website',
+        branch: 'INFOCARE FZC',
+        requirement: '40 IP Camera',
+        estimatedValue: 0,
+        status: 'new',
+        stage: 'new',
+        createdAt: DateTime(2026, 12, 14),
+        nextFollowUpAt: DateTime(2026, 12, 15, 10, 0),
+        nextFollowUpType: 'call',
+      );
+
+      final adapter = FakeAdapter()
+        ..on('GET /branches', [])
+        ..on('GET /industries', [])
+        ..on('GET /designations', [])
+        ..on('GET /leads', [])
+        ..on('POST /leads/$leadId/activities', {
+          'id': 'act-nc-1',
+          'lead_id': leadId,
+          'type': 'call',
+          'description': 'Follow-up not completed (Call) — No answer',
+          'created_by': 'Admin',
+          'created_at': '2026-12-16T05:00:00Z',
+          'is_completed': false,
+        })
+        ..on('PUT /leads/$leadId', {
+          ...lead.toJson(),
+          'id': leadId,
+          'next_follow_up_at': null,
+          'next_follow_up_type': null,
+        });
+
+      Get.put(makeApi(adapter));
+      Get.put(AuthController());
+      final leadCtrl = Get.put(LeadController());
+      leadCtrl.selectedLead.value = lead;
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: ctx,
+                  builder: (_) => NotCompletedFollowUpDialog(lead: lead),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Did Not Complete Follow-up'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'No answer');
+      await tester.tap(find.text('Mark Not Completed'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+
+      expect(leadCtrl.leadActivities.length, 1);
+      expect(leadCtrl.leadActivities.first.isCompleted, isFalse);
+      expect(leadCtrl.selectedLead.value?.nextFollowUpAt, isNull);
+    },
+  );
+
+  testWidgets('CancelFollowUpDialog logs cancellation and clears follow-up', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const leadId = '44444444-4444-4444-8444-444444444444';
+    final lead = LeadModel(
+      id: leadId,
+      contactName: 'Mr. Alex',
+      companyName: 'Test Automation',
+      phone: '+971 5255464664',
+      email: '',
+      source: 'website',
+      branch: 'INFOCARE FZC',
+      requirement: '40 IP Camera',
+      estimatedValue: 0,
+      status: 'new',
+      stage: 'new',
+      createdAt: DateTime(2026, 12, 14),
+      nextFollowUpAt: DateTime(2026, 12, 15, 10, 0),
+      nextFollowUpType: 'call',
+    );
+
+    final adapter = FakeAdapter()
+      ..on('GET /branches', [])
+      ..on('GET /industries', [])
+      ..on('GET /designations', [])
+      ..on('GET /leads', [])
+      ..on('POST /leads/$leadId/activities', {
+        'id': 'act-cancel-1',
+        'lead_id': leadId,
+        'type': 'call',
+        'description': 'Cancelled Call follow-up — Client postponed',
+        'created_by': 'Admin',
+        'created_at': '2026-12-16T05:00:00Z',
+        'is_completed': false,
+      })
+      ..on('PUT /leads/$leadId', {
+        ...lead.toJson(),
+        'id': leadId,
+        'next_follow_up_at': null,
+        'next_follow_up_type': null,
+      });
+
+    Get.put(makeApi(adapter));
+    Get.put(AuthController());
+    final leadCtrl = Get.put(LeadController());
+    leadCtrl.selectedLead.value = lead;
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => showDialog(
+                context: ctx,
+                builder: (_) => CancelFollowUpDialog(lead: lead),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancel Follow-up'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Client postponed');
+    await tester.tap(find.text('Confirm Cancel'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    expect(leadCtrl.leadActivities.length, 1);
+    expect(leadCtrl.selectedLead.value?.nextFollowUpAt, isNull);
+  });
+
+  testWidgets('ScheduleFollowUpDialog in reschedule mode logs reschedule activity', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const leadId = '55555555-5555-4555-8555-555555555555';
+    final lead = LeadModel(
+      id: leadId,
+      contactName: 'Mr. Alex',
+      companyName: 'Test Automation',
+      phone: '+971 5255464664',
+      email: '',
+      source: 'website',
+      branch: 'INFOCARE FZC',
+      requirement: '40 IP Camera',
+      estimatedValue: 0,
+      status: 'new',
+      stage: 'new',
+      createdAt: DateTime(2026, 12, 14),
+      nextFollowUpAt: DateTime(2026, 12, 15, 10, 0),
+      nextFollowUpType: 'call',
+    );
+
+    final adapter = FakeAdapter()
+      ..on('GET /branches', [])
+      ..on('GET /industries', [])
+      ..on('GET /designations', [])
+      ..on('GET /leads', [])
+      ..on('PUT /leads/$leadId', {
+        ...lead.toJson(),
+        'id': leadId,
+        'next_follow_up_at': '2026-12-17T10:00:00Z',
+        'next_follow_up_type': 'call',
+      })
+      ..on('POST /leads/$leadId/activities', {
+        'id': 'act-resched-1',
+        'lead_id': leadId,
+        'type': 'call',
+        'description': 'Rescheduled Call follow-up — Client asked for tomorrow',
+        'created_by': 'Admin',
+        'created_at': '2026-12-16T05:00:00Z',
+        'is_completed': false,
+      });
+
+    Get.put(makeApi(adapter));
+    Get.put(AuthController());
+    final leadCtrl = Get.put(LeadController());
+    leadCtrl.selectedLead.value = lead;
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => showDialog(
+                context: ctx,
+                builder: (_) =>
+                    ScheduleFollowUpDialog(lead: lead, isReschedule: true),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reschedule Follow-up'), findsNWidgets(2));
+    await tester.enterText(find.byType(TextField), 'Client asked for tomorrow');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Reschedule Follow-up'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    expect(leadCtrl.leadActivities.length, 1);
+    expect(leadCtrl.selectedLead.value?.nextFollowUpAt, isNotNull);
+  });
 }

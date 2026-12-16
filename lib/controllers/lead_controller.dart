@@ -436,11 +436,13 @@ class LeadController extends GetxController {
     return false;
   }
 
-  /// Schedules or updates the lead's next follow-up date, time, and type.
+  /// Schedules or reschedules the lead's next follow-up date, time, and type.
   Future<bool> scheduleLeadFollowUp(
     LeadModel lead, {
     required DateTime nextFollowUpAt,
     required String nextFollowUpType,
+    bool isReschedule = false,
+    String? notes,
     bool showSnackbar = true,
   }) async {
     final res = await _leadService.updateLead(lead.id, {
@@ -455,9 +457,33 @@ class LeadController extends GetxController {
       final idx = leads.indexWhere((l) => l.id == lead.id);
       if (idx != -1) leads[idx] = updated;
       _refreshFollowUpControllers();
+
+      if (isReschedule) {
+        final activityType = nextFollowUpType.toLowerCase() == 'visit'
+            ? 'visit'
+            : 'call';
+        final fromText = lead.nextFollowUpAt != null
+            ? ' from ${AppDateUtils.formatFormDateTime(lead.nextFollowUpAt)}'
+            : '';
+        final toText = AppDateUtils.formatFormDateTime(nextFollowUpAt);
+        final cleanNotes = (notes ?? '').trim();
+        final summary =
+            'Rescheduled ${activityType == 'visit' ? 'Visit' : 'Call'} follow-up$fromText to $toText${cleanNotes.isNotEmpty ? ' — $cleanNotes' : ''}';
+        final actRes = await _leadService.addActivity(
+          lead.id,
+          activityType,
+          summary,
+          isCompleted: false,
+          createdBy: _currentUserDisplayName(),
+        );
+        if (actRes.success && actRes.data != null) {
+          leadActivities.insert(0, actRes.data!);
+        }
+      }
+
       if (showSnackbar) {
         Get.snackbar(
-          'Follow-up Scheduled',
+          isReschedule ? 'Follow-up Rescheduled' : 'Follow-up Scheduled',
           'Next follow-up set for ${AppDateUtils.formatFormDateTime(nextFollowUpAt)}',
           backgroundColor: const Color(0xFF0F766E),
           colorText: Colors.white,
@@ -467,6 +493,123 @@ class LeadController extends GetxController {
     }
     if (showSnackbar) {
       Get.snackbar('Error', res.message ?? 'Failed to schedule follow-up');
+    }
+    return false;
+  }
+
+  /// Marks the lead's current follow-up as NOT completed (logging an activity),
+  /// and optionally reschedules a new follow-up or clears the current one.
+  Future<bool> markLeadFollowUpNotCompleted(
+    LeadModel lead, {
+    String? reason,
+    DateTime? nextFollowUpAt,
+    String? nextFollowUpType,
+    bool showSnackbar = true,
+  }) async {
+    final prevType = (lead.nextFollowUpType ?? 'call').trim().toLowerCase();
+    final activityType = prevType == 'visit' ? 'visit' : 'call';
+    final scheduledText = lead.nextFollowUpAt != null
+        ? ' (${AppDateUtils.formatFormDateTime(lead.nextFollowUpAt)})'
+        : '';
+    final cleanReason = (reason ?? '').trim();
+    final summary =
+        'Follow-up not completed (${activityType == 'visit' ? 'Visit' : 'Call'}$scheduledText)${cleanReason.isNotEmpty ? ' — $cleanReason' : ''}';
+
+    final actRes = await _leadService.addActivity(
+      lead.id,
+      activityType,
+      summary,
+      isCompleted: false,
+      createdBy: _currentUserDisplayName(),
+    );
+    if (actRes.success && actRes.data != null) {
+      leadActivities.insert(0, actRes.data!);
+    }
+
+    final payload = <String, dynamic>{
+      'next_follow_up_at': nextFollowUpAt?.toUtc().toIso8601String(),
+      'next_follow_up_type': nextFollowUpAt != null
+          ? (nextFollowUpType ?? 'call')
+          : null,
+    };
+
+    final res = await _leadService.updateLead(lead.id, payload);
+    if (res.success && res.data != null) {
+      final updated = res.data!;
+      if (selectedLead.value?.id == lead.id) {
+        selectedLead.value = updated;
+      }
+      final idx = leads.indexWhere((l) => l.id == lead.id);
+      if (idx != -1) leads[idx] = updated;
+      _refreshFollowUpControllers();
+      if (showSnackbar) {
+        Get.snackbar(
+          'Follow-up Updated',
+          nextFollowUpAt != null
+              ? 'Marked not completed & rescheduled for ${AppDateUtils.formatFormDateTime(nextFollowUpAt)}'
+              : 'Follow-up marked as not completed',
+          backgroundColor: const Color(0xFFD97706),
+          colorText: Colors.white,
+        );
+      }
+      return true;
+    }
+    if (showSnackbar) {
+      Get.snackbar('Error', res.message ?? 'Failed to update follow-up');
+    }
+    return false;
+  }
+
+  /// Cancels the lead's scheduled follow-up (clears it and logs cancellation activity).
+  Future<bool> cancelLeadFollowUp(
+    LeadModel lead, {
+    String? reason,
+    bool showSnackbar = true,
+  }) async {
+    final prevType = (lead.nextFollowUpType ?? 'call').trim().toLowerCase();
+    final activityType = prevType == 'visit' ? 'visit' : 'call';
+    final scheduledText = lead.nextFollowUpAt != null
+        ? ' (${AppDateUtils.formatFormDateTime(lead.nextFollowUpAt)})'
+        : '';
+    final cleanReason = (reason ?? '').trim();
+    final summary =
+        'Cancelled ${activityType == 'visit' ? 'Visit' : 'Call'} follow-up$scheduledText${cleanReason.isNotEmpty ? ' — $cleanReason' : ''}';
+
+    final actRes = await _leadService.addActivity(
+      lead.id,
+      activityType,
+      summary,
+      isCompleted: false,
+      createdBy: _currentUserDisplayName(),
+    );
+    if (actRes.success && actRes.data != null) {
+      leadActivities.insert(0, actRes.data!);
+    }
+
+    final res = await _leadService.updateLead(lead.id, {
+      'next_follow_up_at': null,
+      'next_follow_up_type': null,
+    });
+    if (res.success && res.data != null) {
+      final updated = res.data!;
+      if (selectedLead.value?.id == lead.id) {
+        selectedLead.value = updated;
+      }
+      final idx = leads.indexWhere((l) => l.id == lead.id);
+      if (idx != -1) leads[idx] = updated;
+      _refreshFollowUpControllers();
+      if (showSnackbar) {
+        Get.snackbar(
+          'Follow-up Cancelled',
+          'Scheduled follow-up has been cancelled',
+          backgroundColor: const Color(0xFFDC2626),
+          colorText: Colors.white,
+        );
+      }
+      return true;
+    }
+    if (showSnackbar) {
+      Get.snackbar('Error', res.message ?? 'Failed to cancel follow-up');
     }
     return false;
   }

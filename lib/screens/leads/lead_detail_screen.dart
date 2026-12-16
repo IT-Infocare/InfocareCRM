@@ -778,7 +778,7 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (hasFollowUp)
+              if (hasFollowUp) ...[
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F766E),
@@ -802,37 +802,99 @@ class _LeadDetailScreenState extends State<LeadDetailScreen> {
                   onPressed: () =>
                       Get.dialog(CompleteFollowUpDialog(lead: lead)),
                 ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryTeal,
-                  side: const BorderSide(color: Color(0xFF99F6E4)),
-                  backgroundColor: const Color(0xFFF0FDFA),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.primaryTeal,
+                    side: const BorderSide(color: Color(0xFF99F6E4)),
+                    backgroundColor: const Color(0xFFF0FDFA),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
-                  minimumSize: const Size(0, 30),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+                  icon: const Icon(Icons.edit_calendar_outlined, size: 14),
+                  label: const Text(
+                    'Reschedule',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                   ),
-                ),
-                icon: Icon(
-                  hasFollowUp
-                      ? Icons.edit_calendar_outlined
-                      : Icons.add_circle_outline,
-                  size: 14,
-                ),
-                label: Text(
-                  hasFollowUp ? 'Add next follow-up' : 'Add follow-up',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                  onPressed: () => Get.dialog(
+                    ScheduleFollowUpDialog(lead: lead, isReschedule: true),
                   ),
                 ),
-                onPressed: () =>
-                    Get.dialog(ScheduleFollowUpDialog(lead: lead)),
-              ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFB45309),
+                    side: const BorderSide(color: Color(0xFFFDE68A)),
+                    backgroundColor: const Color(0xFFFFFBEB),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  icon: const Icon(Icons.error_outline, size: 14),
+                  label: const Text(
+                    'Not completed',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                  onPressed: () =>
+                      Get.dialog(NotCompletedFollowUpDialog(lead: lead)),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    side: const BorderSide(color: Color(0xFFFECACA)),
+                    backgroundColor: const Color(0xFFFEF2F2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  icon: const Icon(Icons.cancel_outlined, size: 14),
+                  label: const Text(
+                    'Cancel',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                  onPressed: () => Get.dialog(CancelFollowUpDialog(lead: lead)),
+                ),
+              ] else
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.primaryTeal,
+                    side: const BorderSide(color: Color(0xFF99F6E4)),
+                    backgroundColor: const Color(0xFFF0FDFA),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_circle_outline, size: 14),
+                  label: const Text(
+                    'Add follow-up',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                  onPressed: () =>
+                      Get.dialog(ScheduleFollowUpDialog(lead: lead)),
+                ),
             ],
           ),
         ],
