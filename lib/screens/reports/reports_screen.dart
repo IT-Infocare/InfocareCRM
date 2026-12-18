@@ -318,15 +318,44 @@ class _ReportFilterBar extends StatelessWidget {
             ),
           ElevatedButton.icon(
             onPressed: () {
-              if (!controller.downloadCsv()) {
+              if (!controller.downloadExcel()) {
                 Get.snackbar(
                   'Download unavailable',
-                  'CSV download is only supported in the web app.',
+                  'Excel download is only supported in the web app.',
                 );
               }
             },
-            icon: const Icon(Icons.download, size: 16),
-            label: const Text('Download CSV'),
+            icon: const Icon(Icons.table_view_outlined, size: 16),
+            label: const Text('Download Excel'),
+          ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.primaryTeal,
+              side: const BorderSide(color: AppTheme.primaryTeal),
+            ),
+            onPressed: controller.isExportingPdf.value
+                ? null
+                : () async {
+                    final ok = await controller.downloadPdf();
+                    if (!ok) {
+                      Get.snackbar(
+                        'Download unavailable',
+                        'PDF download is only supported in the web app.',
+                      );
+                    }
+                  },
+            icon: controller.isExportingPdf.value
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined, size: 16),
+            label: Text(
+              controller.isExportingPdf.value
+                  ? 'Generating PDF...'
+                  : 'Download PDF',
+            ),
           ),
         ],
       );

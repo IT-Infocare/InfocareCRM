@@ -3,6 +3,7 @@ import '../controllers/auth_controller.dart';
 import '../services/api_service.dart';
 import '../services/pipeline_service.dart';
 import '../services/quotation_service.dart';
+import '../utils/report_exporter.dart';
 import 'deal_model.dart';
 import 'quotation_model.dart';
 
@@ -90,7 +91,7 @@ class AnalyticsSnapshot {
           d.requirement,
           d.source,
           d.stage,
-          d.branch,
+          ReportExporter.cleanBranch(d.branch),
           d.ownerName,
           d.estimatedValue,
         ].map(_csv).join(','),
@@ -182,7 +183,8 @@ class AnalyticsSnapshot {
   Map<String, double> get openValueByBranch {
     final m = <String, double>{};
     for (final d in openDeals) {
-      final k = d.branch.isEmpty ? 'Unassigned' : d.branch;
+      final cleaned = ReportExporter.cleanBranch(d.branch);
+      final k = cleaned == '-' || cleaned.isEmpty ? 'Unassigned' : cleaned;
       m[k] = (m[k] ?? 0) + d.estimatedValue.toDouble();
     }
     return m;

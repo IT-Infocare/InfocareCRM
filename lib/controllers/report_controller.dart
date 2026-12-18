@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 import '../models/analytics_snapshot.dart';
 import '../utils/file_download.dart';
+import '../utils/report_exporter.dart';
 import 'auth_controller.dart';
 
 /// Loads report figures for the selected branch (or all assigned branches).
 class ReportController extends GetxController {
   final RxBool isLoading = true.obs;
+  final RxBool isExportingPdf = false.obs;
   final Rxn<AnalyticsSnapshot> snapshot = Rxn<AnalyticsSnapshot>();
 
   AnalyticsSnapshot? _raw;
@@ -45,6 +47,55 @@ class ReportController extends GetxController {
   void clearFilters() => setMonth(null);
 
   bool get hasDateFilter => dateFrom.value != null || dateTo.value != null;
+
+  String get _activeBranchLabel {
+    if (!Get.isRegistered<AuthController>()) return 'All Branches';
+    final sel = AuthController.to.selectedBranch.value.trim();
+    if (sel.isEmpty || sel == 'All') return 'All Branches';
+    return sel;
+  }
+
+  /// Downloads a formatted Excel (`.xlsx`) workbook of Deals, Quotations, and Summary.
+  bool downloadExcel() {
+    final s = snapshot.value;
+    if (s == null) return false;
+    final stamp = DateTime.now().toIso8601String().substring(0, 10);
+    final bytes = ReportExporter.buildExcel(
+      s,
+      branchLabel: _activeBranchLabel,
+      dateFrom: dateFrom.value,
+      dateTo: dateTo.value,
+    );
+    return downloadBinaryFile(
+      'crm_report_$stamp.xlsx',
+      bytes,
+      mimeType:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+  }
+
+  /// Downloads a formatted PDF report of executive KPIs, Deals, and Quotations.
+  Future<bool> downloadPdf() async {
+    final s = snapshot.value;
+    if (s == null || isExportingPdf.value) return false;
+    isExportingPdf.value = true;
+    try {
+      final stamp = DateTime.now().toIso8601String().substring(0, 10);
+      final bytes = await ReportExporter.buildPdf(
+        s,
+        branchLabel: _activeBranchLabel,
+        dateFrom: dateFrom.value,
+        dateTo: dateTo.value,
+      );
+      return downloadBinaryFile(
+        'crm_report_$stamp.pdf',
+        bytes,
+        mimeType: 'application/pdf',
+      );
+    } finally {
+      isExportingPdf.value = false;
+    }
+  }
 
   /// Returns false when the platform cannot download or there is no data.
   bool downloadCsv() {

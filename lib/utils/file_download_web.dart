@@ -1,21 +1,40 @@
-// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
 import 'dart:convert';
-// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
-import 'dart:html' as html;
+import 'dart:js_interop';
+import 'dart:typed_data';
+import 'package:web/web.dart' as web;
 
-/// Triggers a browser download of [content] (UTF-8 with BOM for Excel).
+/// Triggers a browser download of raw binary [bytes] (e.g. `.xlsx`, `.pdf`).
+bool downloadBinaryFile(
+  String filename,
+  Uint8List bytes, {
+  required String mimeType,
+}) {
+  final blob = web.Blob(
+    <JSAny>[bytes.toJS].toJS,
+    web.BlobPropertyBag(type: mimeType),
+  );
+  final url = web.URL.createObjectURL(blob);
+  final anchor = web.document.createElement('a') as web.HTMLAnchorElement
+    ..href = url
+    ..download = filename
+    ..style.display = 'none';
+  web.document.body?.append(anchor);
+  anchor.click();
+  anchor.remove();
+  web.URL.revokeObjectURL(url);
+  return true;
+}
+
+/// Triggers a browser download of [content] (UTF-8 with BOM).
 bool downloadTextFile(
   String filename,
   String content, {
   String mimeType = 'text/csv',
 }) {
-  final bytes = utf8.encode('﻿$content');
-  final blob = html.Blob([bytes], '$mimeType;charset=utf-8');
-  final url = html.Url.createObjectUrlFromBlob(blob);
-  final a = html.AnchorElement(href: url)..download = filename;
-  html.document.body?.append(a);
-  a.click();
-  a.remove();
-  html.Url.revokeObjectUrl(url);
-  return true;
+  final bytes = Uint8List.fromList(utf8.encode('\uFEFF$content'));
+  return downloadBinaryFile(
+    filename,
+    bytes,
+    mimeType: '$mimeType;charset=utf-8',
+  );
 }
