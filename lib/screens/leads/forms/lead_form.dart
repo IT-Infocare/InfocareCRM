@@ -477,7 +477,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Phone / WhatsApp *',
+                            'Phone / WhatsApp',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
@@ -486,9 +486,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _phoneController,
-                            validator: Validators.phone,
+                            validator: Validators.optionalPhone,
                             decoration: const InputDecoration(
-                              hintText: '+971 50 123 4567',
+                              hintText: '+971 50 123 4567 (optional)',
                             ),
                           ),
                         ],
@@ -799,20 +799,16 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                 const SizedBox(height: 16),
 
                 const Text(
-                  'Requirement Details *',
+                  'Requirement Details',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _requirementController,
-                  validator: (v) => Validators.required(
-                    v,
-                    message: 'Requirement is required',
-                  ),
                   maxLines: 3,
                   decoration: const InputDecoration(
                     hintText:
-                        'Describe project scope (e.g., 40 IP CCTV camera system installation)...',
+                        'Describe project scope (optional, e.g., 40 IP CCTV camera system installation)...',
                   ),
                 ),
                 const SizedBox(height: 16),

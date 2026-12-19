@@ -49,6 +49,8 @@ void main() {
       expect(find.text('Create New Lead'), findsOneWidget);
       expect(find.text('Company Name *'), findsOneWidget);
       expect(find.text('Contact Person *'), findsOneWidget);
+      expect(find.text('Phone / WhatsApp *'), findsNothing);
+      expect(find.text('Requirement Details *'), findsNothing);
       expect(
         tester.getTopLeft(find.text('Company Name *')).dx,
         lessThan(tester.getTopLeft(find.text('Contact Person *')).dx),

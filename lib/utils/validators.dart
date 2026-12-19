@@ -34,6 +34,16 @@ class Validators {
     return null;
   }
 
+  static String? optionalPhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+    if (value.trim().length < 7) {
+      return 'Enter a valid phone number';
+    }
+    return null;
+  }
+
   static String? number(String? value, {String message = 'Must be a valid number'}) {
     if (value == null || value.trim().isEmpty) return null;
     if (double.tryParse(value.trim()) == null) {
