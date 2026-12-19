@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import '../../config/app_constants.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_theme.dart';
 import '../../controllers/task_controller.dart';
@@ -44,7 +43,12 @@ class TaskListScreen extends StatelessWidget {
                       children: [
                         Obx(() {
                           return FilterChipBar(
-                            options: ['All', ...AppConstants.taskStatuses],
+                            options: const [
+                              'All',
+                              'pending',
+                              'completed',
+                              'overdue',
+                            ],
                             selectedOption:
                                 controller.selectedStatusFilter.value,
                             onSelected: (val) {
@@ -68,7 +72,28 @@ class TaskListScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  DataCell(Text(t.relatedToTitle ?? '-')),
+                                  DataCell(
+                                    (t.leadId != null && t.leadId!.isNotEmpty)
+                                        ? InkWell(
+                                            onTap: () => Get.toNamed(
+                                              AppRoutes.leadDetailWithId(
+                                                t.leadId!,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              (t.relatedToTitle ?? '').isNotEmpty
+                                                  ? t.relatedToTitle!
+                                                  : 'View Lead',
+                                              style: const TextStyle(
+                                                color: AppTheme.primaryTeal,
+                                                fontWeight: FontWeight.w600,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                              ),
+                                            ),
+                                          )
+                                        : Text(t.relatedToTitle ?? '-'),
+                                  ),
                                   DataCell(Text(t.assignedUserName)),
                                   DataCell(
                                     Text(
@@ -100,7 +125,9 @@ class TaskListScreen extends StatelessWidget {
                                   ),
                                   DataCell(StatusBadge(status: t.status)),
                                   DataCell(
-                                    t.status != 'completed'
+                                    !['completed', 'done'].contains(
+                                          t.status.toLowerCase(),
+                                        )
                                         ? TextButton.icon(
                                             onPressed: () =>
                                                 controller.updateTaskStatus(

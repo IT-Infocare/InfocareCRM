@@ -62,6 +62,9 @@ class TaskController extends GetxController {
       if (index != -1) {
         tasks[index] = res.data!;
       }
+      if (selectedStatusFilter.value != 'All') {
+        await fetchTasks();
+      }
       Get.snackbar('Success', 'Task status updated');
     }
   }
