@@ -35,7 +35,7 @@ jobs:
         run: |
           API_URL="${{ vars.API_BASE_URL }}"
           if [ -z "$API_URL" ]; then
-            API_URL="https://infocarecrm.onrender.com/api"
+            API_URL="https://api.infocare.ae/api"
           fi
           flutter build web --release \
             --base-href / \
@@ -97,7 +97,7 @@ jobs:
               echo "- \`FTP_PROTOCOL\` — \`ftps\` (default) or \`ftp\`"
               echo "- \`FTP_PORT\` — default \`21\`"
               echo "- \`FTP_SECURITY\` — \`strict\` (default) or \`loose\` (if your host uses a shared/self-signed FTP cert)"
-              echo "- \`API_BASE_URL\` — default \`https://infocarecrm.onrender.com/api\`"
+              echo "- \`API_BASE_URL\` — default \`https://api.infocare.ae/api\`"
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::notice::cPanel FTP secrets are not configured yet. Add FTP_SERVER, FTP_USERNAME, and FTP_PASSWORD in GitHub repository secrets, then re-run this workflow."
           fi

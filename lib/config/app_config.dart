@@ -12,7 +12,7 @@ class AppConfig {
 
   static String normalizeApiBaseUrl(String raw) {
     var url = raw.trim();
-    if (url.isEmpty) url = 'https://infocarecrm.onrender.com/api';
+    if (url.isEmpty) url = 'https://api.infocare.ae/api';
     if (url.endsWith('/')) url = url.substring(0, url.length - 1);
     if (!url.endsWith('/api')) url = '$url/api';
     return url;
