@@ -341,6 +341,7 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
           );
           if (success && mounted) {
             Navigator.of(context).pop();
+            return;
           }
         } else {
           payload.addAll({
@@ -357,14 +358,14 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
             createCustomer: _createCustomer,
           );
           if (success) {
-            // Note: createLead already navigates or shows message
+            // Keep button locked while dialog closes so it cannot be clicked again.
+            return;
           }
         }
       } catch (e) {
         Get.snackbar('Error', 'Failed to save lead: $e');
-      } finally {
-        if (mounted) setState(() => _isSubmitting = false);
       }
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -372,11 +373,17 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.lead != null;
 
-    return Dialog(
-      child: Container(
-        width: 600,
-        padding: const EdgeInsets.all(28),
-        child: Form(
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: MouseRegion(
+        cursor: _isSubmitting ? SystemMouseCursors.wait : SystemMouseCursors.basic,
+        child: Dialog(
+          child: AbsorbPointer(
+            absorbing: _isSubmitting,
+            child: Container(
+              width: 600,
+              padding: const EdgeInsets.all(28),
+              child: Form(
           key: _formKey,
           child: SingleChildScrollView(
             child: Column(
@@ -945,18 +952,16 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
                       child: const Text('Cancel'),
                     ),
                     const SizedBox(width: 12),
-                    ElevatedButton(
+                    ElevatedButton.icon(
                       onPressed: _isSubmitting ? null : _submit,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(isEditing ? 'Save Changes' : 'Save Lead'),
+                      icon: _isSubmitting
+                          ? const Icon(Icons.hourglass_top_rounded, size: 16)
+                          : const Icon(Icons.save_outlined, size: 16),
+                      label: Text(
+                        _isSubmitting
+                            ? 'Saving...'
+                            : (isEditing ? 'Save Changes' : 'Save Lead'),
+                      ),
                     ),
                   ],
                 ),
@@ -965,6 +970,9 @@ class _LeadFormDialogState extends State<LeadFormDialog> {
           ),
         ),
       ),
+    ),
+    ),
+    ),
     );
   }
 }

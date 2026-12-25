@@ -19,6 +19,7 @@ class LeadController extends GetxController {
   final LeadService _leadService = LeadService(Get.find<ApiService>());
 
   final RxBool isLoading = true.obs;
+  final RxBool isCreatingLead = false.obs;
   final RxList<LeadModel> leads = <LeadModel>[].obs;
   final Rxn<LeadModel> selectedLead = Rxn<LeadModel>();
   final RxList<ActivityModel> leadActivities = <ActivityModel>[].obs;
@@ -114,7 +115,10 @@ class LeadController extends GetxController {
     Map<String, dynamic> payload, {
     bool createCustomer = true,
   }) async {
-    final finalPayload = Map<String, dynamic>.from(payload);
+    if (isCreatingLead.value) return false;
+    isCreatingLead.value = true;
+    try {
+      final finalPayload = Map<String, dynamic>.from(payload);
 
     // Create Customer in customers table first if createCustomer is true
     if (createCustomer || finalPayload['create_customer'] == true) {
@@ -176,6 +180,9 @@ class LeadController extends GetxController {
     } else {
       Get.snackbar('Error', res.message ?? 'Failed to create lead');
       return false;
+    }
+    } finally {
+      isCreatingLead.value = false;
     }
   }
 
